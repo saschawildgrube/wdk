@@ -1,6 +1,6 @@
 ={WDK} Release Notes= 
-==Version 0.0.82 WORK IN PROGRESS==
-NOT YET Baselined
+==Version 0.0.82==
+Baselined 2026-11-28
 * '''IMPORTANT'''
 ** PHP 7 is no longer actively supported.
 ** PHP 8.3.36 (and higher patch versions) is supported.
