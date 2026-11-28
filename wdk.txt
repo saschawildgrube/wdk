@@ -1,5 +1,5 @@
 =Website Development Kit (WDK)=
-Version 0.0.82
+Version 0.0.83 WORK IN PROGRESS
 
 
 by Sascha Wildgrube (sascha@wildgrube.com)
