@@ -190,6 +190,10 @@
 
 	function StringURLEncode($strString)
 	{
+		if ($strString === null)
+		{
+			return '';
+		}
 		return urlencode($strString);
 	}
 
