@@ -4221,6 +4221,14 @@
 					$this->GetParam($this->GetAuthPasswordVarName()));
 				return true;
 			}
+			foreach ($this->m_arrayPlugins as $plugin)
+			{
+				$bContinue = $plugin->OnCommand($strCommand);
+				if ($bContinue == false)
+				{
+					return false;
+				}
+			}
 			return true;	
 		}
 		
