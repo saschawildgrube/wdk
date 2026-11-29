@@ -196,7 +196,7 @@
 			$this->RegisterGenericOutputItem('URL',array('content','language'));
 			$this->RegisterGenericOutputItem('DOWNLOADURL',array('filepath'));
 			$this->RegisterGenericOutputItem('YOUTUBE',array('id'));
-			$this->RegisterGenericOutputItem('ICON',array('id'));
+			$this->RegisterGenericOutputItem('ICON',array('id','variant'));
 			$this->RegisterGenericOutputItem('IMAGEURL',array('id','ext','context'));
 			$this->RegisterGenericOutputItem('FONTURL',array('id','context'));
 			$this->RegisterGenericOutputItem('VIDEOURL',array('id','context'));
@@ -3493,7 +3493,7 @@
 				{
 					$this->m_elementIcon = new CIconElement($this,'default');	
 				}
-				return $this->m_elementIcon->RenderIcon(ArrayGetValue($arrayAttributes,'id'));
+				return $this->m_elementIcon->RenderIcon(ArrayGetValue($arrayAttributes,'id'), ArrayGetValue($arrayAttributes,'variant'));
 				
 			case "IMAGEURL":
 				$strID = ArrayGetValue($arrayAttributes,"id");
@@ -5713,23 +5713,11 @@
 		}
 
 		
-		function ActivateFontAwesome4()
-		{ 
-			$this->AddStyleSheet('fontawesome4','fontawesome-4.7.0');	
-			$this->SetLayoutConfigItem(
-				'FONTAWESOMEURL',
-				$this->MakeCommandURL(
-					'font',
-					array(
-						'id' => 'fontawesome-4.7.0'
-						),
-					false
-					));
-		}
-
 		function ActivateFontAwesome5()
 		{ 
 			$this->AddJavaScript('fontawesome5','fontawesome-5.15.4.min', false);
+			$this->AddJavaScript('fontawesome5-tripadvisor','fontawesome-5-tripadvisor', false);
+			$this->AddJavaScript('fontawesome5-v4-shims','fontawesome-5.15.4-v4-shims.min', false);
 		}
 
 

@@ -19,7 +19,7 @@
 		{
 			parent::OnTest();
 
-			$strURL = "http://".GetRootURL()."quality/testwebsite/?content=test-bodyitems";
+			$strURL = "https://".GetRootURL()."quality/testwebsite/?content=test-bodyitems";
 			$this->TestCase_CheckURL(
 				$strURL,
 				array('<body>

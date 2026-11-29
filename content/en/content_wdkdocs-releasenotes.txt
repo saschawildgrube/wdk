@@ -2,7 +2,9 @@
 ==Version 0.0.83 WORK IN PROGRESS==
 NOT YET Baselined
 * '''IMPORTANT'''
-** No issues
+** Icons now use Font Awesome Free 5.15.4. Removed the v4 font, stylesheet and ActivateFontAwesome4(). Existing callers must use ActivateFontAwesome5(). The official v5 v4-shim supports legacy HTML, and the v5.14 Tripadvisor icon is retained because v5.15 removed it.
+** RenderIcon($strIconId, $strVariant = '') and {ICON id="star" variant="regular"} support solid/fas, regular/far and brands/fab. Without a variant, icons use the fa prefix and the v4 shim resolves legacy names and styles in the browser. With an explicit variant, use native v5 icon names. Select a variant available for the icon in the Free distribution.
+** New v5 brand names require variant="brands" (or "fab"), for example {ICON id="discord" variant="brands"} or RenderIcon('discord', 'brands'). Legacy v4 brand names remain supported by the shim without a variant.
 * Security
 ** No changes
 * Defects
