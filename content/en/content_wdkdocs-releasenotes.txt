@@ -6,6 +6,7 @@ NOT YET Baselined
 * Security
 ** No changes
 * Defects
+** Command names now allow hyphens so plugin commands such as googledrive-oauth reach their handler instead of silently falling through to page rendering.
 ** Website parameter validation now accepts an empty error value, allowing cleared error parameters such as those used by the Google Drive OAuth callback. Nonempty values retain their length and character validation.
 ** StringURLEncode() now returns an empty string for null input, avoiding the PHP 8.1+ urlencode() deprecation warning.
 * New features
