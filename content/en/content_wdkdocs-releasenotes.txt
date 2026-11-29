@@ -6,6 +6,7 @@ NOT YET Baselined
 * Security
 ** No changes
 * Defects
+** Website parameter validation now accepts an empty error value, allowing cleared error parameters such as those used by the Google Drive OAuth callback. Nonempty values retain their length and character validation.
 ** StringURLEncode() now returns an empty string for null input, avoiding the PHP 8.1+ urlencode() deprecation warning.
 * New features
 ** Added CWebsitePlugin::OnCommand($strCommand). CWebSite::OnCommand() forwards commands to plugins in registration order after built-in login/logout handling. Plugin handlers return true to continue processing or false to stop the request; the default handler returns true.

@@ -264,7 +264,7 @@
 			$paramDef = new CParameterDefinition();
 			$paramDef->AddParameterDefinitionString("info",3,40,CHARSET_TID,false);
 			$paramDef->AddParameterDefinitionString("warning",3,40,CHARSET_TID,false);
-			$paramDef->AddParameterDefinitionString("error",3,40,CHARSET_TID,false);
+			$paramDef->AddParameterDefinitionString("error",3,40,CHARSET_TID,true);
 			$arrayParamErrors = array();
 			if ($paramDef->CheckParameters($this->m_arrayParams, $arrayParamErrors, true) > 0)
 			{
