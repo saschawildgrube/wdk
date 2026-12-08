@@ -8,7 +8,7 @@
 		{
 			parent::__construct($website,'clipboard',$strStyleID,false,true);
 			$this->AddJavaScript('wdk-element-clipboard','wdk-element-clipboard',false);
-			$this->IncludeElement('linkicon');
+			$this->AddStyleSheet('wdk-element-clipboard');
 		}
 
 		function RenderClipboardElementId($strLabel,$strTargetID)

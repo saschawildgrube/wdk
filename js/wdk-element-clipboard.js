@@ -39,6 +39,6 @@
 		}
 		clipboard.wdkClipboardTimer = window.setTimeout(function () {
 			status.textContent = "";
-		}, 3000);
+		}, 2000); 
 	});
 }());
