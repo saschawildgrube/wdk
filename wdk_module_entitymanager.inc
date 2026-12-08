@@ -1968,6 +1968,8 @@
 						$strSortOptionParam,
 						$bShareColumn,
 						$strTab);
+					$itemmanagerdata->SetColumnClipboard($strAttribute,
+						GetBoolValue(ArrayGetValue($arrayAttribute,"clipboard")),$strTableHeader);
 				}
 			}
 			
@@ -4014,6 +4016,11 @@
 					}
 				
 				}
+			}
+			foreach ($arrayAttributes as $strAttribute => $arrayAttribute)
+			{
+				$formDef->SetControlClipboard(StringUpperCase($strAttribute),
+					GetBoolValue(ArrayGetValue($arrayAttribute,"clipboard")));
 			}
 			return $arrayErrors;
 		}
