@@ -8,6 +8,7 @@ NOT YET Baselined
 * Security
 ** No changes
 * Defects
+** DeleteFile() now suppresses PHP warnings from failed unlink() calls using CErrorAmnesty and returns the deletion result. CFileCache propagates deletion failures from DeleteCacheObject(), ClearCache() and FlushCache(), and SetCacheObject() stops if an existing entry cannot be removed. Empty directory listings are no longer treated as read failures.
 ** Command names now allow hyphens so plugin commands such as googledrive-oauth reach their handler instead of silently falling through to page rendering.
 ** Website parameter validation now accepts an empty error value, allowing cleared error parameters such as those used by the Google Drive OAuth callback. Nonempty values retain their length and character validation.
 ** StringURLEncode() now returns an empty string for null input, avoiding the PHP 8.1+ urlencode() deprecation warning.
@@ -20,7 +21,7 @@ NOT YET Baselined
 * Discontinued
 ** No changes
 * Quality
-** No changes
+** The wdk-cache test now uses a separate cache scope for each run, preventing concurrent tests in shared temporary directories from deleting each other's files or failing on files owned by another hosting account. The test checks deletion and cleanup return values, logs its scope and includes the missing two-second wait before clearing expired entries.
 * Refactoring
 ** No changes
 * Documentation

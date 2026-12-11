@@ -99,11 +99,11 @@
 		}
 		else
 		{
-			unlink($strFilePath);
-			if (!IsFile($strFilePath))
-			{
-				return true;
-			}
+			$ea = new CErrorAmnesty();
+			$ea->Start();
+			$bResult = unlink($strFilePath);
+			$ea->End();
+			return $bResult;
 		}
 		return false;	
 	}
