@@ -8,6 +8,7 @@ NOT YET Baselined
 * Security
 ** No changes
 * Defects
+** Domain Check now checks domains without a stored status explicitly, fixing skipped checks and missing results on PHP 8. An error message is displayed if a check produces no results.
 ** DeleteFile() now suppresses PHP warnings from failed unlink() calls using CErrorAmnesty and returns the deletion result. CFileCache propagates deletion failures from DeleteCacheObject(), ClearCache() and FlushCache(), and SetCacheObject() stops if an existing entry cannot be removed. Empty directory listings are no longer treated as read failures.
 ** Command names now allow hyphens so plugin commands such as googledrive-oauth reach their handler instead of silently falling through to page rendering.
 ** Website parameter validation now accepts an empty error value, allowing cleared error parameters such as those used by the Google Drive OAuth callback. Nonempty values retain their length and character validation.
