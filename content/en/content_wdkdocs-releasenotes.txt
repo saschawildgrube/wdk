@@ -18,7 +18,9 @@ NOT YET Baselined
 ** Added CClipboardElement. CClipboardElement::RenderClipboardElementId() and RenderClipboardText() render copy links through CLinkIconElement for current input values and supplied text using a configurable layout and loads wdk-element-clipboard.js. RenderClipboardText() encodes and displays the supplied text beside its copy link, omitting the link for empty values. Forms, lists and read-only views call the element directly and reuse one instance per rendering class. Added clipboard element demo code for static text, editable inputs and masked passwords; clipboard feedback strings reside in res_wdk_en.txt. Form copy links copy the current input without revealing masked passwords; copy results use localized accessible popup feedback for three seconds without changing the document layout. Browser clipboard access requires a secure context and permission; failures leave manual copying available.
 **Added CWebsitePlugin::OnCommand($strCommand). CWebSite::OnCommand() forwards commands to plugins in registration order after built-in login/logout handling. Plugin handlers return true to continue processing or false to stop the request; the default handler returns true.
 * Improvements
-** No changes
+** Domain Check now checks GoDaddy parking-app configuration for a visible Afternic or FOR_SALE banner belonging to the requested domain, detecting listings such as auto-broker.com without treating every parking page as a sale listing.
+** Domain Check now recognizes Spaceship sale landing pages, fixing domains such as ai-broker.com being reported as TAKEN instead of FOR SALE.
+** Domain Check now reads the /lander page when a parking page redirects there through window.location.href, allowing GoDaddy sale redirects to be detected instead of reporting TAKEN.
 * Discontinued
 ** No changes
 * Quality

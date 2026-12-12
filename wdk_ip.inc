@@ -1,6 +1,7 @@
 <?php
 
 	require_once(GetWDKDir()."wdk_csv.inc");
+	require_once(GetWDKDir()."wdk_json.inc");
 
 	define("DOMAIN_STATUS_UNKNOWN",		0);
 	define("DOMAIN_STATUS_FREE",			1);
@@ -302,6 +303,54 @@
 			
 			if ($strResponse != false)
 			{
+				// GoDaddy parking pages use JavaScript to redirect to their sale landing page.
+				$strNextNeedle = "";
+				$nPos = FindStringMultipleIgnoreCase(
+					$strResponse,
+					array(
+						'window.location.href="/lander"',
+						"window.location.href='/lander'"),
+					$strNextNeedle);
+				if ($nPos != -1)
+				{
+					$strLanderResponse = HttpRequest(
+						'https://'.$strDomainName.'/lander',
+						array(),
+						"get",
+						5,
+						array(),
+						array(),
+						true);
+					if ($strLanderResponse != false)
+					{
+						$strResponse .= "\n".$strLanderResponse;
+					}
+				}
+
+				// The JavaScript parking app loads sale banners from its public configuration.
+				if (FindString($strResponse,"https://img1.wsimg.com/parking-lander/") != -1)
+				{
+					$strConfig = HttpRequest(
+						'https://web-api.aws.parking.godaddy.com/v1/domains/domain',
+						array("domain" => $strDomainName, "portfolioId" => ""),
+						"get",
+						5);
+					if ($strConfig != false)
+					{
+						$arrayConfig = JsonDecode($strConfig);
+						$strConfigDomain = ArrayGetValue($arrayConfig,"domain","rootDomain");
+						$bShowBanner = ArrayGetValue($arrayConfig,"lander","banner","show");
+						$strBannerType = ArrayGetValue($arrayConfig,"lander","banner","type");
+						if (StringLowerCase($strConfigDomain) == StringLowerCase($strDomainName) && $bShowBanner === true)
+						{
+							if ($strBannerType == "AFTERNIC" || $strBannerType == "FOR_SALE")
+							{
+								return DOMAIN_STATUS_FORSALE;
+							}
+						}
+					}
+				}
+
 				$strNextNeedle = "";
 				$nPos = FindStringMultipleIgnoreCase(
 					$strResponse,
@@ -309,6 +358,7 @@
 						"sedo.com",
 						"go daddy",
 						"godaddy",
+						"https://forsale.spaceship-cdn.com/",
 						"Location: http://www.buydomains.com",
 						'Location: http://www.hugedomains.com',
 						'location.reload(true);',
