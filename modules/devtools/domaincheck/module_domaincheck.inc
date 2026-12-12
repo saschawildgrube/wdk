@@ -415,6 +415,13 @@
 								$formatForSale->RenderFormat(ArrayGetValue($arrayDomainStatus,$nStatus)),
 								true);
 						}
+						else if ($nStatus == DOMAIN_STATUS_UNDEFINED)
+						{
+							$strStatusHTML = $linkDomain->RenderLink(
+								"http://www.".$strDomain.".".$strTLD,
+								ArrayGetValue($arrayDomainStatus,$nStatus),
+								true);
+						}
 						else if ($nStatus == DOMAIN_STATUS_INVALID)
 						{
 							$strStatusHTML = ArrayGetValue($arrayDomainStatus,$nStatus);
