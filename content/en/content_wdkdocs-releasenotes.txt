@@ -6,7 +6,7 @@ NOT YET Baselined
 ** RenderIcon($strIconId, $strVariant = '') and {ICON id="star" variant="regular"} support solid/fas, regular/far and brands/fab. Without a variant, icons use the fa prefix and the v4 shim resolves legacy names and styles in the browser. With an explicit variant, use native v5 icon names. Select a variant available for the icon in the Free distribution.
 ** New v5 brand names require variant="brands" (or "fab"), for example {ICON id="discord" variant="brands"} or RenderIcon('discord', 'brands'). Legacy v4 brand names remain supported by the shim without a variant.
 * Security
-** No changes
+** Web services now validate access codes resolved from env.cfg, including WEBSERVICE_DEFAULT_ACCESSCODE. Previously, the resolved code was stored in the configuration but omitted from validation. The new access setting defaults to protected and requires a matching configured code, even when the code list is empty or missing. Set "access" to "public" to allow requests without an access code; accesscodes = false no longer disables protection. Updated scaffold declarations and the LAB scheduler crontab entry point to use access = public.
 * Defects
 ** Domain Check now checks domains without a stored status explicitly, fixing skipped checks and missing results on PHP 8. An error message is displayed if a check produces no results.
 ** DeleteFile() now suppresses PHP warnings from failed unlink() calls using CErrorAmnesty and returns the deletion result. CFileCache propagates deletion failures from DeleteCacheObject(), ClearCache() and FlushCache(), and SetCacheObject() stops if an existing entry cannot be removed. Empty directory listings are no longer treated as read failures.
@@ -26,6 +26,7 @@ NOT YET Baselined
 * Discontinued
 ** Removed GetVAT() and the data/vat.csv and data/cpc.csv files from WDK.
 * Quality
+** Added sourcefiles/credentialpollution to flag quoted accesscode and accesscodes literals in PHP and INC files, with explicit exceptions for WDK access-code handling and log protection. Configure webservice access codes through env.cfg.
 ** The wdk-cache test now uses a separate cache scope for each run, preventing concurrent tests in shared temporary directories from deleting each other's files or failing on files owned by another hosting account. The test checks deletion and cleanup return values, logs its scope and includes the missing two-second wait before clearing expired entries.
 * Refactoring
 ** No changes
