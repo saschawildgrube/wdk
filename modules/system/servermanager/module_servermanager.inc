@@ -81,7 +81,7 @@
 				$arrayParams = array();
 				$arrayParams[$this->GetModuleVarNameState()] = "dashboard";
 				$strLink = $this->GetWebsite()->MakeURL($arrayParams);
-				$toolbarDef->AddTool($strLink, "refresh", "?TID_SERVERMANAGER_TOOL_REFRESH?");
+				$toolbarDef->AddTool($strLink, "sync", "?TID_SERVERMANAGER_TOOL_REFRESH?");
 			}
 
 
@@ -186,7 +186,12 @@
 						$consumer = new CWebServiceConsumerWebApplication($this->GetWebsite());	
 						$arrayParams = array();
 						$arrayParams["command"] = "status";
-						$strAccessCode = ArrayGetValue($arrayWebservice,"accesscode");
+						$strServerName = ArrayGetValue($arrayServer,"name");
+						$strAccessCode = $this->GetConfig('server_'.StringLowerCase($strServerName).'_accesscode');
+						if ($strAccessCode == '')
+						{
+							$strAccessCode = $this->GetConfig('server_default_accesscode');
+						}
 						if ($strAccessCode != "")
 						{
 							$arrayParams["accesscode"] = $strAccessCode;
