@@ -1488,7 +1488,7 @@
 						$arrayParams = array();
 						$arrayParams[$this->GetModuleVarNameState()] = $strEntity."_list";
 						$strLink = $this->GetWebsite()->MakeURL($arrayParams);
-						$this->AddTool($strLink, "refresh", "?".$this->MakeEntityTID($strEntity,"TOOL","REFRESH")."?");
+						$this->AddTool($strLink, "sync", "?".$this->MakeEntityTID($strEntity,"TOOL","REFRESH")."?");
 					}
 				}
 
@@ -1575,7 +1575,7 @@
 								$arrayParams[$this->GetModuleVarNameState()] = $strEntity."_view";
 								$arrayParams[$this->GetItemIndexPropertyModuleVarName($strEntity)] = $strEntityIndex;
 								$strLink = $this->GetWebsite()->MakeURL($arrayParams);
-								$this->AddTool($strLink, "refresh", "?".$this->MakeEntityTID($strEntity,"TOOL","REFRESH")."?");
+								$this->AddTool($strLink, "sync", "?".$this->MakeEntityTID($strEntity,"TOOL","REFRESH")."?");
 							}
 						}						
 					}						
