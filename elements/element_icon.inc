@@ -70,6 +70,10 @@
 		
 	function GetIconIdByFileCategory($strFileCategory)
 	{
+		if ($strFileCategory == 'folder')
+		{
+			return 'folder';
+		}
 		if ($strFileCategory == 'other')
 		{
 			return 'file-o';	
