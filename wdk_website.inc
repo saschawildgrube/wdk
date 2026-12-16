@@ -5701,8 +5701,8 @@
 		function ActivateBootstrap3()
 		{
 			$this->ActivateJQuery();
-			$this->AddStyleSheet('bootstrap','bootstrap-3.3.7.min');
-			$this->AddJavaScript('bootstrap','bootstrap-3.3.7.min', false);
+			$this->AddStyleSheet('bootstrap','bootstrap-3.4.1.min');
+			$this->AddJavaScript('bootstrap','bootstrap-3.4.1.min', false);
 		}
 
 		function ActivateBootstrap4()
