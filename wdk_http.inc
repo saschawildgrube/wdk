@@ -7,7 +7,8 @@
 		$nTimeOutSeconds = 60,
 		$arrayCookies = array(),
 		$arrayHeaders = array(),
-		$bHeadersInOutput = false)
+		$bHeadersInOutput = false,
+		$bVerifyTLS = false)
 	{
 		if (IsValidURL($strURL) == false)
 		{
@@ -58,8 +59,15 @@
 		}
 		if ($bHttps == true)
 		{
-			curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
-			curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, FALSE);
+			// Optional verification preserves existing callers while supporting secure API clients.
+			$bVerifyTLS = GetBoolValue($bVerifyTLS);
+			curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, $bVerifyTLS);
+			$nVerifyHost = 0;
+			if ($bVerifyTLS)
+			{
+				$nVerifyHost = 2;
+			}
+			curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, $nVerifyHost);
 		}
 
 		if (is_array($arrayCookies) == false)
