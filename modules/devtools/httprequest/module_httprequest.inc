@@ -236,17 +236,28 @@
 			
 			$stopwatch = new CStopWatch();
 			$stopwatch->Start();
-			$strResponse = HttpRequest(
-				$strURL,
-				$arrayParams,
-				$strMethod,
-				30,
-				$arrayCookies,
-				$arrayHeaders,
-				true);
+			$arrayHttpRequest = array
+				(
+					"url" => $strURL,
+					"mode" => $strMethod,
+					"timeout" => 30,
+					"cookies" => $arrayCookies,
+					"headers" => $arrayHeaders,
+					"headersinoutput" => true,
+					"verifytls" => false
+				);
+			if (StringLowerCase($strMethod) == "get")
+			{
+				$arrayHttpRequest["params"] = $arrayParams;
+			}
+			else
+			{
+				$arrayHttpRequest["body"] = $arrayParams;
+			}
+			$strResponse = HttpRequest($arrayHttpRequest);
 			$stopwatch->Stop();
 				
-			if ($strResponse == false)
+			if ($strResponse === false)
 			{
 				$message = new CMessageElement($this->GetWebsite(),"error");
 				$this->SetOutputItem(

@@ -281,27 +281,27 @@
 			}
 			
 			$strResponse = HttpRequest(
-				'http://'.$strDomainName,
-				array(),
-				"get",
-				5,
-				array(),
-				array(),
-				true);
+				array
+				(
+					"url" => 'http://'.$strDomainName,
+					"timeout" => 5,
+					"headersinoutput" => true,
+					"verifytls" => false
+				));
 
-			if ($strResponse == false)
+			if ($strResponse === false)
 			{
 				$strResponse = HttpRequest(
-					'https://'.$strDomainName,
-					array(),
-					"get",
-					5,
-					array(),
-					array(),
-					true);
+					array
+					(
+						"url" => 'https://'.$strDomainName,
+						"timeout" => 5,
+						"headersinoutput" => true,
+						"verifytls" => false
+					));
 			}
 			
-			if ($strResponse != false)
+			if ($strResponse !== false)
 			{
 				// GoDaddy parking pages use JavaScript to redirect to their sale landing page.
 				$strNextNeedle = "";
@@ -314,14 +314,14 @@
 				if ($nPos != -1)
 				{
 					$strLanderResponse = HttpRequest(
-						'https://'.$strDomainName.'/lander',
-						array(),
-						"get",
-						5,
-						array(),
-						array(),
-						true);
-					if ($strLanderResponse != false)
+						array
+						(
+							"url" => 'https://'.$strDomainName.'/lander',
+							"timeout" => 5,
+							"headersinoutput" => true,
+							"verifytls" => false
+						));
+					if ($strLanderResponse !== false)
 					{
 						$strResponse .= "\n".$strLanderResponse;
 					}
@@ -331,11 +331,14 @@
 				if (FindString($strResponse,"https://img1.wsimg.com/parking-lander/") != -1)
 				{
 					$strConfig = HttpRequest(
-						'https://web-api.aws.parking.godaddy.com/v1/domains/domain',
-						array("domain" => $strDomainName, "portfolioId" => ""),
-						"get",
-						5);
-					if ($strConfig != false)
+						array
+						(
+							"url" => 'https://web-api.aws.parking.godaddy.com/v1/domains/domain',
+							"params" => array("domain" => $strDomainName, "portfolioId" => ""),
+							"timeout" => 5,
+							"verifytls" => false
+						));
+					if ($strConfig !== false)
 					{
 						$arrayConfig = JsonDecode($strConfig);
 						$strConfigDomain = ArrayGetValue($arrayConfig,"domain","rootDomain");

@@ -170,13 +170,13 @@
 				
 			$strURL = 'https://'.GetSystemHostname().':8443/login_up.php';
 			$strResponse = HttpRequest(
-				$strURL,
-				array(),
-				'get',
-				10,
-				array(),
-				array(),
-				true);
+				array
+				(
+					"url" => $strURL,
+					"timeout" => 10,
+					"headersinoutput" => true,
+					"verifytls" => false
+				));
 			$arrayResponse = ParseHttpResponse($strResponse);
 			$bPleskActive = false;
 			if (ArrayGetValue($arrayResponse,'statuscode') == '200')
