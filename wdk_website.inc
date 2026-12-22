@@ -5715,9 +5715,10 @@
 		
 		function ActivateFontAwesome5()
 		{ 
+			// Register legacy icon mappings before the SVG renderer can scan the page.
+			$this->AddJavaScript('fontawesome5-v4-shims','fontawesome-5.15.4-v4-shims.min', false);
 			$this->AddJavaScript('fontawesome5','fontawesome-5.15.4.min', false);
 			$this->AddJavaScript('fontawesome5-tripadvisor','fontawesome-5-tripadvisor', false);
-			$this->AddJavaScript('fontawesome5-v4-shims','fontawesome-5.15.4-v4-shims.min', false);
 		}
 
 
