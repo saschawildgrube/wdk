@@ -11,12 +11,19 @@
 
 		function CheckValue($strCase,$vActual,$vExpected)
 		{
+			$this->Trace("Checking: ".$strCase);
+			$this->Trace("Expected: ".JsonEncode($vExpected));
+			$this->Trace("Actual:   ".JsonEncode($vActual));
 			if ($vActual !== $vExpected)
 			{
 				$this->Trace("FAILED: ".$strCase);
-				$this->Trace($vActual);
 				$this->SetResult(false);
 			}
+			else
+			{
+				$this->Trace("PASSED: ".$strCase);
+			}
+			$this->Trace("");
 		}
 
 		function OnTest()
@@ -30,42 +37,42 @@
 			$this->CheckValue("Mode default",$arrayOptions["mode"],"get");
 			$arrayInvalid = array
 			(
-				array(),
-				array("url" => null),
-				array("url" => array()),
-				array("url" => "ftp://example.com/"),
-				array("url" => "invalid"),
-				array("url" => $strURL."\n"),
-				array("URL" => $strURL),
-				array("url" => $strURL,"unknown" => true),
-				array("url" => $strURL,0 => "invalid"),
-				array("url" => $strURL,"mode" => array()),
-				array("url" => $strURL,"mode" => "delete"),
-				array("url" => $strURL,"body" => ""),
-				array("url" => $strURL,"mode" => "post","body" => false),
-				array("url" => $strURL,"params" => null),
-				array("url" => $strURL,"params" => array("x" => array())),
-				array("url" => $strURL,"params" => new stdClass()),
-				array("url" => $strURL,"params" => "x=hello world"),
-				array("url" => $strURL,"params" => "x=1#fragment"),
-				array("url" => $strURL,"timeout" => -1),
-				array("url" => $strURL,"timeout" => "10"),
-				array("url" => $strURL,"timeout" => 1.5),
-				array("url" => $strURL,"timeout" => false),
-				array("url" => $strURL,"verifytls" => "false"),
-				array("url" => $strURL,"headersinoutput" => 1),
-				array("url" => $strURL,"cookies" => 1),
-				array("url" => $strURL,"cookies" => "x=1\r\nInjected: yes"),
-				array("url" => $strURL,"headers" => 1),
-				array("url" => $strURL,"headers" => array("X-Test" => array())),
-				array("url" => $strURL,"headers" => array("Bad Name" => "x")),
-				array("url" => $strURL,"headers" => array("X-Test" => "x\r\nInjected: yes")),
-				array("url" => $strURL,"headers" => "No colon"),
-				array("url" => $strURL,"headers" => "X-Test: a\rInjected: yes")
+				"Missing URL" => array(),
+				"Null URL" => array("url" => null),
+				"Array URL" => array("url" => array()),
+				"Unsupported URL scheme" => array("url" => "ftp://example.com/"),
+				"Malformed URL" => array("url" => "invalid"),
+				"Newline in URL" => array("url" => $strURL."\n"),
+				"Uppercase option name" => array("URL" => $strURL),
+				"Unknown option" => array("url" => $strURL,"unknown" => true),
+				"Numeric option key" => array("url" => $strURL,0 => "invalid"),
+				"Array method" => array("url" => $strURL,"mode" => array()),
+				"Unsupported method" => array("url" => $strURL,"mode" => "delete"),
+				"Body with GET" => array("url" => $strURL,"body" => ""),
+				"Boolean body" => array("url" => $strURL,"mode" => "post","body" => false),
+				"Null parameters" => array("url" => $strURL,"params" => null),
+				"Nested parameters" => array("url" => $strURL,"params" => array("x" => array())),
+				"Object parameters" => array("url" => $strURL,"params" => new stdClass()),
+				"Unencoded query space" => array("url" => $strURL,"params" => "x=hello world"),
+				"Query fragment" => array("url" => $strURL,"params" => "x=1#fragment"),
+				"Negative timeout" => array("url" => $strURL,"timeout" => -1),
+				"String timeout" => array("url" => $strURL,"timeout" => "10"),
+				"Fractional timeout" => array("url" => $strURL,"timeout" => 1.5),
+				"Boolean timeout" => array("url" => $strURL,"timeout" => false),
+				"String TLS verification" => array("url" => $strURL,"verifytls" => "false"),
+				"Numeric headersinoutput" => array("url" => $strURL,"headersinoutput" => 1),
+				"Numeric cookies" => array("url" => $strURL,"cookies" => 1),
+				"Cookie header injection" => array("url" => $strURL,"cookies" => "x=1\r\nInjected: yes"),
+				"Numeric headers" => array("url" => $strURL,"headers" => 1),
+				"Array header value" => array("url" => $strURL,"headers" => array("X-Test" => array())),
+				"Invalid header name" => array("url" => $strURL,"headers" => array("Bad Name" => "x")),
+				"Header value injection" => array("url" => $strURL,"headers" => array("X-Test" => "x\r\nInjected: yes")),
+				"Header without colon" => array("url" => $strURL,"headers" => "No colon"),
+				"Bare carriage return in headers" => array("url" => $strURL,"headers" => "X-Test: a\rInjected: yes")
 			);
-			foreach ($arrayInvalid as $nCase => $arrayInput)
+			foreach ($arrayInvalid as $strCase => $arrayInput)
 			{
-				$this->CheckValue("Invalid options ".$nCase,HttpRequest($arrayInput),false);
+				$this->CheckValue("Reject invalid options: ".$strCase,HttpRequest($arrayInput),false);
 			}
 			$this->CheckValue("Invalid scalar",HttpRequest(123),false);
 			// call_user_func_array deliberately exercises the deprecated compatibility interface.
