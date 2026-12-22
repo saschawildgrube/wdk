@@ -110,7 +110,7 @@
 						"body" => $arrayParams,
 						"mode" => "post",
 						"timeout" => (int)$nTimeOut,
-						"verifytls" => false
+						"verifytls" => true
 					));
 			}
 			else

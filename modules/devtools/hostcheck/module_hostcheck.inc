@@ -357,7 +357,7 @@
 					"url" => "http://".$strURL,
 					"timeout" => 5,
 					"headersinoutput" => true,
-					"verifytls" => false
+					"verifytls" => true
 				));
 			if ($strHttpOutput === false)
 			{
@@ -377,7 +377,7 @@
 					"url" => "https://".$strURL,
 					"timeout" => 5,
 					"headersinoutput" => true,
-					"verifytls" => false
+					"verifytls" => true
 				));
 			if ($strHttpsOutput === false)
 			{

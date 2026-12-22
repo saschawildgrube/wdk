@@ -33,7 +33,7 @@
 				(
 					"url" => $strURL,
 					"timeout" => 20,
-					"verifytls" => false
+					"verifytls" => true
 				));
 			
 			$this->Trace($strOutput);

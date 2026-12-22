@@ -340,7 +340,7 @@
 					(
 						"url" => $strTestURL,
 						"timeout" => (int)$this->GetTestRequestTimeout(),
-						"verifytls" => false
+						"verifytls" => true
 					)); 
 	
 				$stopwatch->Stop();

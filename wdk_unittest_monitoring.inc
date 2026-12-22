@@ -124,7 +124,7 @@
 							"url" => 'http://'.$strDomain,
 							"timeout" => 10,
 							"headersinoutput" => true,
-							"verifytls" => false
+							"verifytls" => true
 						));
 					
 					if ($strResponse === false)
@@ -196,7 +196,7 @@
 								"url" => 'http://'.$strDomainWWW,
 								"timeout" => 10,
 								"headersinoutput" => true,
-								"verifytls" => false
+								"verifytls" => true
 							));
 						
 						if ($strResponse === false)

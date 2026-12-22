@@ -286,7 +286,7 @@
 					"url" => 'http://'.$strDomainName,
 					"timeout" => 5,
 					"headersinoutput" => true,
-					"verifytls" => false
+					"verifytls" => true
 				));
 
 			if ($strResponse === false)
@@ -297,7 +297,7 @@
 						"url" => 'https://'.$strDomainName,
 						"timeout" => 5,
 						"headersinoutput" => true,
-						"verifytls" => false
+						"verifytls" => true
 					));
 			}
 			
@@ -319,7 +319,7 @@
 							"url" => 'https://'.$strDomainName.'/lander',
 							"timeout" => 5,
 							"headersinoutput" => true,
-							"verifytls" => false
+							"verifytls" => true
 						));
 					if ($strLanderResponse !== false)
 					{
@@ -336,7 +336,7 @@
 							"url" => 'https://web-api.aws.parking.godaddy.com/v1/domains/domain',
 							"params" => array("domain" => $strDomainName, "portfolioId" => ""),
 							"timeout" => 5,
-							"verifytls" => false
+							"verifytls" => true
 						));
 					if ($strConfig !== false)
 					{

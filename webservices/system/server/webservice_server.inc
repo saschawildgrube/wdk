@@ -175,7 +175,7 @@
 					"url" => $strURL,
 					"timeout" => 10,
 					"headersinoutput" => true,
-					"verifytls" => false
+					"verifytls" => true
 				));
 			$arrayResponse = ParseHttpResponse($strResponse);
 			$bPleskActive = false;

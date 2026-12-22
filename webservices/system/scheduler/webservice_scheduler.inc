@@ -541,7 +541,7 @@
 						"url" => $strJobURL,
 						"mode" => $strMode,
 						"timeout" => (int)$nTimeoutSeconds,
-						"verifytls" => false
+						"verifytls" => true
 					);
 				if (StringLowerCase($strMode) == "get")
 				{

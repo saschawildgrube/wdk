@@ -231,7 +231,7 @@
 					"cookies" => $arrayCookies,
 					"headers" => $arrayHeaders,
 					"headersinoutput" => true,
-					"verifytls" => false
+					"verifytls" => true
 				);
 			if (StringLowerCase($strMode) == "get")
 			{

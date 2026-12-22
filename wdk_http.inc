@@ -9,7 +9,7 @@
 		$arrayCookies = array(),
 		$arrayHeaders = array(),
 		$bHeadersInOutput = false,
-		$bVerifyTLS = false)
+		$bVerifyTLS = true)
 	{
 		$bOptions = is_array($vParamsOrUrl);
 		$strBody = "";

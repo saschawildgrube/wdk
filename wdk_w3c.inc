@@ -43,7 +43,7 @@
 				"timeout" => 15,
 				"headers" => array('User-Agent' => 'Mozilla/5.0 (Windows NT 6.3; Win64; x64; Trident/7.0; rv:11.0) like Gecko'),
 				"headersinoutput" => false,
-				"verifytls" => false
+				"verifytls" => true
 			));
 
 		return w3cInterpretResponse($strOutput);
