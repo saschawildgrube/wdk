@@ -168,6 +168,15 @@ fi
 chown -R root:root "$work_dir/shell"
 chmod 0755 "$work_dir/shell"
 for script in "$work_dir/shell"/*.sh; do
+    # Windows uploads may contain CRLF. Normalize only the staged copy.
+    /usr/bin/python3 - "$script" <<'PYTHON'
+import pathlib
+import sys
+
+path = pathlib.Path(sys.argv[1])
+content = path.read_bytes()
+path.write_bytes(content.replace(b'\r\n', b'\n'))
+PYTHON
     chmod 0755 "$script"
     "$BASH" -n "$script"
 done
