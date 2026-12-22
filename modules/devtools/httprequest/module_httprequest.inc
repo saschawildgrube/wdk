@@ -133,9 +133,12 @@
 				'METHOD',
 				$this->GetModuleVarName('method'),
 				'?TID_HTTPREQUEST_LABEL_METHOD?',
-				array(
+				array
+				(
 					'get' => 'GET',
-					'post' => 'POST'),
+					'post' => 'POST',
+					'patch' => 'PATCH'
+				),
 				$strMethod); 
 
 			$formDef->AddControlSeparator();
@@ -201,7 +204,9 @@
 			$strMethod = $this->GetModuleVar('method');
 			$bParamsRaw = GetBoolValue($this->GetModuleVar('paramsraw'));
 
-			if ($strMethod == 'post')
+			$bHasBody = ArrayValueExists(array('post','patch'),$strMethod);
+
+			if ($bHasBody)
 			{
 				$strParams = $this->GetModuleVarInsecure("params");
 				if ($bParamsRaw == true)
@@ -282,7 +287,7 @@
 				StringUpperCase($strMethod)
 				);
 				
-			if ($strMethod == "post")
+			if ($bHasBody)
 			{
 				$arrayTable[] = array("?TID_HTTPREQUEST_LABEL_PARAMS?",
 					HtmlConvertLineBreaks(
