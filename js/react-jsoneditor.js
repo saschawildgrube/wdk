@@ -585,8 +585,8 @@ class JsonEditor extends WDKReactComponent
 			e('input', { className: 'jsoneditor-search', type: 'search', placeholder: 'Find key or value', 'aria-label': 'Find key or value', value: this.state.query, onChange: event => this.setState({ query: event.target.value, searchIndex: -1, searchMessage: '' }), onKeyDown: event => { if (event.key === 'Enter') { event.preventDefault(); this.findNext(event.shiftKey); } } }),
 			this.iconButton('search', 'Find next (Enter)', () => this.findNext()),
 			e('span', { className: 'jsoneditor-view-controls' },
-				this.button('Full screen', () => this.setFullscreen(true), { className: 'jsoneditor-tool jsoneditor-mode', hidden: !!this.state.fullscreen }),
-				this.button('Normal view', () => this.setFullscreen(false), { className: 'jsoneditor-tool jsoneditor-mode', hidden: !this.state.fullscreen })));
+				this.button('Full Screen', () => this.setFullscreen(true), { className: 'jsoneditor-tool jsoneditor-mode', hidden: !!this.state.fullscreen }),
+				this.button('Exit Full Screen', () => this.setFullscreen(false), { className: 'jsoneditor-tool jsoneditor-mode', hidden: !this.state.fullscreen })));
 	}
 	render()
 	{
