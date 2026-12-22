@@ -43,6 +43,10 @@ cat /etc/os-release
 echo ""
 echo ""
 
+echo "### Kernel Version"
+uname -r
+echo ""
+echo ""
 
 echo "### Plesk Version:"
 plesk version
