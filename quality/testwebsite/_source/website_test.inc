@@ -36,58 +36,6 @@
 					
 		}
 		
-		function OnCommand($strCommand)
-		{
-			if ($strCommand == "test-httprequest")
-			{
-				return $this->OnCommandTestHttpRequest();
-			}
-			return parent::OnCommand($strCommand);
-		}
-
-		function OnCommandTestHttpRequest()
-		{
-			// Fixed responses for HttpRequest regression tests; echo only selected test fields.
-			$strCase = ArrayGetValue($_SERVER,"HTTP_X_WDK_TEST_RESPONSE");
-			header("Content-Type: application/json");
-			header("Cache-Control: no-store");
-			if ($strCase == "empty")
-			{
-				http_response_code(204);
-				return false;
-			}
-			if ($strCase == "zero")
-			{
-				print("0");
-				return false;
-			}
-			if ($strCase == "timeout")
-			{
-				usleep(1500000);
-			}
-			if (in_array($strCase,array("400","404","500"),true))
-			{
-				http_response_code((int)$strCase);
-				print("wdk-http-error");
-				return false;
-			}
-			if ($strCase == "redirect")
-			{
-				header("Location: ?command=test-httprequest",true,302);
-				print("wdk-http-redirect");
-				return false;
-			}
-			$arrayResponse = array
-			(
-				"method" => ArrayGetValue($_SERVER,"REQUEST_METHOD"),
-				"query" => ArrayGetValue($_SERVER,"QUERY_STRING"),
-				"body" => FileReadBinary("php://input"),
-				"header" => ArrayGetValue($_SERVER,"HTTP_X_WDK_TEST"),
-				"cookie" => $this->GetCookie("wdk-http-test")
-			);
-			print(JsonEncode($arrayResponse));
-			return false;
-		}
 		function OnInitRoutingMap()
 		{
 			parent::OnInitRoutingMap();

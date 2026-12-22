@@ -95,7 +95,7 @@
 			$this->CheckValue("Raw query",ArrayGetValue($arrayOptions,"url"),$strURL."?q=a%20b&x=1");
 			$this->CheckValue("Repeated headers",ArrayGetValue($arrayOptions,"headers"),array("X-Test: one","X-Test: two"));
 
-			$strEndpoint = "https://".GetRootURL()."quality/testwebsite/?command=test-httprequest";
+			$strEndpoint = "https://".GetRootURL()."quality/testwebsite/?content=test-httprequest";
 			$arrayBase = array("url" => $strEndpoint,"timeout" => 10);
 			foreach (array("get","post","patch") as $strMode)
 			{
@@ -113,7 +113,7 @@
 				$arrayResponse = JsonDecode(HttpRequest($arrayRequest));
 				$this->CheckValue($strMode." method",ArrayGetValue($arrayResponse,"method"),StringUpperCase($strMode));
 				$this->CheckValue($strMode." body",ArrayGetValue($arrayResponse,"body"),$strBody);
-				$this->CheckValue($strMode." query",ArrayGetValue($arrayResponse,"query"),"command=test-httprequest&http-test=a+b");
+				$this->CheckValue($strMode." query",ArrayGetValue($arrayResponse,"query"),"content=test-httprequest&http-test=a+b");
 				$this->CheckValue($strMode." header",ArrayGetValue($arrayResponse,"header"),"header-value");
 				$this->CheckValue($strMode." cookie",ArrayGetValue($arrayResponse,"cookie"),"cookie-value");
 			}
@@ -153,10 +153,10 @@
 			$arrayLegacy[1] = "ignored=1";
 			$arrayLegacy[2] = "get";
 			$arrayResponse = JsonDecode(call_user_func_array("HttpRequest",$arrayLegacy));
-			$this->CheckValue("Legacy GET string ignored",ArrayGetValue($arrayResponse,"query"),"command=test-httprequest");
+			$this->CheckValue("Legacy GET string ignored",ArrayGetValue($arrayResponse,"query"),"content=test-httprequest");
 			$arrayLegacy[1] = array("x" => "a b");
 			$arrayResponse = JsonDecode(call_user_func_array("HttpRequest",$arrayLegacy));
-			$this->CheckValue("Legacy GET array",ArrayGetValue($arrayResponse,"query"),"command=test-httprequest&x=a+b");
+			$this->CheckValue("Legacy GET array",ArrayGetValue($arrayResponse,"query"),"content=test-httprequest&x=a+b");
 			$arrayLegacy[1] = "raw-body=1";
 			$arrayLegacy[2] = "post";
 			$arrayResponse = JsonDecode(call_user_func_array("HttpRequest",$arrayLegacy));
