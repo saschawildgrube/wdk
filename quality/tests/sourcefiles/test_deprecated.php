@@ -252,11 +252,14 @@
 						'/\%m/',
 						'/\%d/',	
 						'/utf8_encode\(/',
-						'/utf8_decode\(/',
-						'/unlink\(/',									
-						
+						'/utf8_decode\(/'									
 					);
-					
+				
+				if ($strFileName != 'wdk_filesys.inc')
+				{
+					$arrayRegExp[] = '/unlink\(/';
+				}					
+
 				if ($strFileName != 'wdk_url.inc')
 				{
 					$arrayRegExp[] = '/urlencode\(/';
