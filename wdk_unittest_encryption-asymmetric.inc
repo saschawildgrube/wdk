@@ -216,7 +216,7 @@
 				$strPath = rtrim($strDirectory, "/")."/".rtrim($strName, "/");
 				if (is_link($strPath))
 				{
-					if (!unlink($strPath))
+					if (!DeleteFile($strPath))
 					{
 						$bResult = false;
 					}
@@ -232,8 +232,8 @@
 					}
 					else
 					{
-						// unlink also handles GnuPG socket files, unlike IsFile-based deletion.
-						if (!unlink($strPath))
+						// DeleteFile also handles GnuPG socket files.
+						if (!DeleteFile($strPath))
 						{
 							$bResult = false;
 						}

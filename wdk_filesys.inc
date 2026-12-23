@@ -75,7 +75,25 @@
 	{
 		if (!IsFile($strFilePath,$bUseShell))
 		{
-			return true;
+			if ($bUseShell == true)
+			{
+				return true;
+			}
+
+			// Also remove symlinks and special files such as Unix sockets.
+			$ea = new CErrorAmnesty();
+			$ea->Start();
+			$strFileType = filetype($strFilePath);
+			$ea->End();
+
+			if ($strFileType === false)
+			{
+				return true;
+			}
+			if ($strFileType == 'dir')
+			{
+				return true;
+			}
 		}
 		if ($bUseShell == true)
 		{

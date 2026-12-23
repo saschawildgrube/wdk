@@ -334,7 +334,7 @@
 				$strPath = $strDirectory."/".rtrim($strName, "/");
 				if (is_link($strPath))
 				{
-					if (!unlink($strPath))
+					if (!DeleteFile($strPath))
 					{
 						$bResult = false;
 					}
@@ -351,7 +351,7 @@
 					else
 					{
 						// GnuPG homes can contain sockets as well as regular files.
-						if (!unlink($strPath))
+						if (!DeleteFile($strPath))
 						{
 							$bResult = false;
 						}
