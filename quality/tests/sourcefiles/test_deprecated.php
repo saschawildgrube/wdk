@@ -252,7 +252,8 @@
 						'/\%m/',
 						'/\%d/',	
 						'/utf8_encode\(/',
-						'/utf8_decode\(/',									
+						'/utf8_decode\(/',
+						'/unlink\(/',									
 						
 					);
 					

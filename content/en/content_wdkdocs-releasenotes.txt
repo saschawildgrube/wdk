@@ -42,9 +42,10 @@ NOT YET Baselined
 * Quality
 ** Added process and GnuPG roundtrip regression coverage for literal arguments, concurrent pipes, status parsing, passphrase routing, wrong-password rejection, cleanup and sensitive tracing. The asymmetric tests share wdk_unittest_encryption-asymmetric.inc and create private test directories instead of requiring a pre-existing .gnupg directory.
 ** Added wdk-url/httprequest regression coverage and a test-website fixture for options validation, legacy calls, GET/POST/PATCH, query/body separation, headers, cookies, empty/zero responses, HTTP errors, redirects and timeouts. The deprecated code test detects multiple HttpRequest arguments using PHP tokens.
-** Added wdk-url/test_encodedquery.php to cover encoded query-name prefixes, ordinary query strings and malformed leading escapes.
+** Added test wdk-url/encodedquery.to cover encoded query-name prefixes, ordinary query strings and malformed leading escapes.
 ** Added sourcefiles/credentialpollution to flag quoted accesscode and accesscodes literals in PHP and INC files, with explicit exceptions for WDK access-code handling and log protection. Configure webservice access codes through env.cfg.
 ** The wdk-cache test now uses a separate cache scope for each run, preventing concurrent tests in shared temporary directories from deleting each other's files or failing on files owned by another hosting account. The test checks deletion and cleanup return values, logs its scope and includes the missing two-second wait before clearing expired entries.
+** Test sourcefiles/deprecated now also checks against the use of unlink().
 * Refactoring
 ** Merged setup-wdk-shell.sh and setup-wdk-sudo.sh into setup-wdk.sh. Updated setup-all.sh to use the combined setup entry point.
 * Documentation
