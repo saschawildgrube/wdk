@@ -1343,11 +1343,22 @@
 			$strCSRFTokenSession = ArrayGetValue($this->m_arraySession,	"csrf-token");
 			$strCSRFTokenParam = $this->GetParam("csrf-token");
 			
-			if ($strCSRFTokenParam == "")
+			if (!is_string($strCSRFTokenSession))
 			{
-				return false;	
+				return false;
 			}
-			if ($strCSRFTokenParam != $strCSRFTokenSession)
+
+			if (!is_string($strCSRFTokenParam))
+			{
+				return false;
+			}
+
+			if ($strCSRFTokenParam === "")
+			{
+				return false;
+			}
+
+			if (!hash_equals($strCSRFTokenSession,$strCSRFTokenParam))
 			{
 				return false;
 			}
