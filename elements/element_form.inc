@@ -938,16 +938,20 @@
 				}
 			}
 			
-			if (GetBoolValue(ArrayGetValue($control,"clipboard")) &&
-				ArrayValueExists(array("text","password","textarea"),$strType))
+			if (GetBoolValue(ArrayGetValue($control,"clipboard")))
 			{
-				if ($this->m_clipboard == null)
+				if (ArrayValueExists(array("text","password","textarea"),$strType))
 				{
-					$this->IncludeElement('clipboard');
-					$this->m_clipboard = new CClipboardElement($this->GetWebsite(),'default');
+					if ($this->m_clipboard == null)
+					{
+						$this->IncludeElement('clipboard');
+						$this->m_clipboard = new CClipboardElement($this->GetWebsite(),'default');
+					}
+
+					$strClipboardHTML = $this->m_clipboard->RenderClipboardElementId(
+						ArrayGetValue($control,"label"),$this->GetControlID($control));
+					$strControlHTML = '<div class="wdk-clipboard-control">'.$strControlHTML.$strClipboardHTML.'</div>';
 				}
-				$strControlHTML .= ' '.$this->m_clipboard->RenderClipboardElementId(
-					ArrayGetValue($control,"label"),$this->GetControlID($control));
 			}
 
 			//	$strLabelHTML and $strControlHTML are passed by reference to return the result.

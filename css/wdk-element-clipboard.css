@@ -1,3 +1,28 @@
+.wdk-clipboard-control
+{
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.wdk-clipboard-control > input,
+.wdk-clipboard-control > textarea
+{
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.wdk-clipboard-control > .wdk-clipboard
+{
+	flex: 0 0 auto;
+}
+
+.wdk-clipboard-control > .wdk-clipboard > .wdk-clipboard-status
+{
+	left: auto;
+	right: 0;
+}
+
 .wdk-clipboard {
 	position: relative;
 	display: inline-block;
