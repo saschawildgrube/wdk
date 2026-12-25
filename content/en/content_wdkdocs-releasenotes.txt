@@ -1,7 +1,8 @@
 ={WDK} Release Notes= 
-==Version 0.0.83 WORK IN PROGRESS==
-NOT YET Baselined
+==Version 0.0.83==
+Baselined 2026-12-25
 * '''IMPORTANT'''
+** ShellExecute() has a breaking change.
 ** Icons now use Font Awesome Free 5.15.4. Removed the v4 font, stylesheet and ActivateFontAwesome4(). Existing callers must use ActivateFontAwesome5(). The official v5 v4-shim supports legacy HTML, and the v5.14 Tripadvisor icon is retained because v5.15 removed it.
 ** RenderIcon($strIconId, $strVariant = '') and {ICON id="star" variant="regular"} support solid/fas, regular/far and brands/fab. Without a variant, icons use the fa prefix and the v4 shim resolves legacy names and styles in the browser. With an explicit variant, use native v5 icon names. Select a variant available for the icon in the Free distribution.
 ** New v5 brand names require variant="brands" (or "fab"), for example {ICON id="discord" variant="brands"} or RenderIcon('discord', 'brands'). Legacy v4 brand names remain supported by the shim without a variant.
@@ -53,7 +54,6 @@ NOT YET Baselined
 ** Test sourcefiles/deprecated now also checks against the use of unlink().
 * Refactoring
 ** check.sh has been renamed to server-info.sh.
-** Merged setup-wdk-shell.sh and setup-wdk-sudo.sh into setup-wdk.sh. Updated setup-all.sh to use the combined setup entry point.
 * Documentation
 ** No changes
 ==Version 0.0.82==
