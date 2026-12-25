@@ -252,7 +252,7 @@
 						'/\%m/',
 						'/\%d/',	
 						'/utf8_encode\(/',
-						'/utf8_decode\(/'									
+						'/utf8_decode\(/',
 					);
 				
 				if ($strFileName != 'wdk_filesys.inc')
@@ -269,7 +269,14 @@
 				{
 					$arrayRegExp[] = '/$this->m_strLayoutHTML;/';  
 				}
-					
+
+				/*
+				if ($strFileName != 'wdk_json.inc')
+				{
+					$arrayRegExp[] = '/json_encode\(/';
+					$arrayRegExp[] = '/json_decode\(/';
+				}
+					*/
 			}
 			else if (	$strExtention == 'htm'
 						||  $strExtention == 'cfg')
