@@ -3251,10 +3251,7 @@
 				
 				$this->ResetItemModuleVars($strEntity);
 			}
-			
-			// TODO: SORTORDER implementation
-			// identify the right block to display 
-						
+					
 			return $this->StateList($strEntity);
 		}
 
