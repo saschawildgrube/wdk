@@ -48,6 +48,7 @@ NOT YET Baselined
 ** The wdk-cache test now uses a separate cache scope for each run, preventing concurrent tests in shared temporary directories from deleting each other's files or failing on files owned by another hosting account. The test checks deletion and cleanup return values, logs its scope and includes the missing two-second wait before clearing expired entries.
 ** Test sourcefiles/deprecated now also checks against the use of unlink().
 * Refactoring
+** check.sh has been renamed to server-info.sh.
 ** Merged setup-wdk-shell.sh and setup-wdk-sudo.sh into setup-wdk.sh. Updated setup-all.sh to use the combined setup entry point.
 * Documentation
 ** No changes
