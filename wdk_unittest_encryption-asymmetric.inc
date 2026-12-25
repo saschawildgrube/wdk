@@ -19,8 +19,7 @@
 		function OnInit()
 		{
 			parent::OnInit();
-			$this->SetActive(true);
-			$this->SetResult(false);
+			$this->SetActive(false);
 			if (CheckSafeMode())
 			{
 				$this->Trace("GnuPG tests require process execution.");
@@ -69,7 +68,7 @@
 				$this->Trace($this->m_aee->GetTraceLog());
 				return false;
 			}
-			$this->SetResult(true);
+			$this->SetActive(true);
 			return true;
 		}
 
