@@ -40,13 +40,13 @@
 	{
 		require_once(GetWDKDir().'wdk_shell.inc');
 		$strIP = '';
-		$arrayResult = array();
-		$bResult = ShellExecute(
-			'nslookup -timeout=3 -retry=1 '.$strHostname,
-			array(),
-			array(),
-			'',
-			$arrayResult);
+		$arrayResult = ShellExecute(
+			array
+			(
+				"command" => 'nslookup -timeout=3 -retry=1 '.$strHostname
+			)
+		);
+		$bResult = ($arrayResult !== false);
 		if ($bResult == false)
 		{
 			return false;	
@@ -133,13 +133,13 @@
 			return false;	
 		}
 		require_once(GetWDKDir().'wdk_shell.inc');
-		$arrayResult = array();
-		$bResult = ShellExecute(
-			'host -W 2 '.$strIP,
-			array(),
-			array(),
-			'',
-			$arrayResult);
+		$arrayResult = ShellExecute(
+			array
+			(
+				"command" => 'host -W 2 '.$strIP
+			)
+		);
+		$bResult = ($arrayResult !== false);
 		if ($bResult == false)
 		{
 			return false;	

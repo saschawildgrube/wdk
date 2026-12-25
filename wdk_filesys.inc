@@ -6,14 +6,13 @@
 		if ($bUseShell == true)
 		{
 			require_once(GetWDKDir().'wdk_shell.inc');
-			$arrayResult = array();
-			$bResultSE = ShellExecute(
-				'[ -f "'.$strFilePath.'" ]',
-				array(),
-				array(),
-				'',
-				$arrayResult
-				);
+			$arrayResult = ShellExecute(
+				array
+				(
+					"command" => '[ -f "'.$strFilePath.'" ]'
+				)
+			);
+			$bResultSE = ($arrayResult !== false);
 			if ($bResultSE == false)
 			{
 				return IsFile($strFilePath,false);	
@@ -98,14 +97,13 @@
 		if ($bUseShell == true)
 		{
 			require_once(GetWDKDir().'wdk_shell.inc');
-			$arrayResult = array();
-			$bResultSE = ShellExecute(
-				'rm '.$strFilePath,
-				array(),
-				array(),
-				'',
-				$arrayResult
-				);
+			$arrayResult = ShellExecute(
+				array
+				(
+					"command" => 'rm '.$strFilePath
+				)
+			);
+			$bResultSE = ($arrayResult !== false);
 			if ($bResultSE == false)
 			{
 				return DeleteFile($strFilePath,false);	
@@ -302,13 +300,13 @@
 		}
 
 		require_once("wdk_shell.inc");
-		$arrayResult = array();
-		ShellExecute(
-			"stat",
-			array("--format=%s",$strFilePath),
-			array(),
-			"",
-			$arrayResult);
+		$arrayResult = ShellExecute(
+			array
+			(
+				"command" => "stat",
+				"params" => array("--format=%s",$strFilePath)
+			)
+		);
 		$strStdOut = ArrayGetValue($arrayResult,"stdout");
 		return floatval($strStdOut);
 	}

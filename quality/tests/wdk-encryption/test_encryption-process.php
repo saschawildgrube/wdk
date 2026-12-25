@@ -140,12 +140,14 @@
 			// A fixed shell program is only the test child. Test data is always
 			// supplied as literal arguments or pipe input, never as shell source.
 			$strMarker = "literal ' \" ; & | \$HOME \$(ignored) ".chr(96)."ignored".chr(96)." UTF-8: \xc3\xa4";
-			$bResult = ProcessExecute(
-				"/bin/sh",
-				array("-c", 'printf "%s" "$1"', "wdk-test", $strMarker),
-				array(),
-				"",
-				$arrayResult);
+			$arrayResult = ProcessExecute(
+				array
+				(
+					"command" => "/bin/sh",
+					"params" => array("-c", 'printf "%s" "$1"', "wdk-test", $strMarker)
+				)
+			);
+			$bResult = ($arrayResult !== false);
 			$this->Check($bResult, "Literal argument process failed.");
 			$this->Check($arrayResult["stdout"] === $strMarker, "Arguments were not preserved literally.");
 			$this->Check($arrayResult["command"] === NULL, "Process metadata contains arguments.");
@@ -170,22 +172,38 @@
 			$this->Check($strPublic === "", "Failed generation exposed partial public-key output.");
 
 			$strLarge = str_repeat("0123456789abcdef", 32768);
-			$bResult = ProcessExecute(
-				"/bin/sh",
-				array("-c", 'cat <&3 >&2; cat'),
-				array(),
-				$strLarge,
-				$arrayResult,
-				array(3 => $strLarge));
+			$arrayResult = ProcessExecute(
+				array
+				(
+					"command" => "/bin/sh",
+					"params" => array("-c", 'cat <&3 >&2; cat'),
+					"stdin" => $strLarge,
+					"extrainput" => array(3 => $strLarge)
+				)
+			);
+			$bResult = ($arrayResult !== false);
 			$this->Check($bResult, "Concurrent pipe transfer failed.");
 			$this->Check($arrayResult["stdout"] === $strLarge, "Stdin or stdout was truncated.");
 			$this->Check($arrayResult["stderr"] === $strLarge, "Dedicated input or stderr was truncated.");
 
-			$bResult = ProcessExecute("/bin/sh", array("-c", "exit 7"), array(), "", $arrayResult);
+			$arrayResult = ProcessExecute(
+				array
+				(
+					"command" => "/bin/sh",
+					"params" => array("-c", "exit 7")
+				)
+			);
+			$bResult = ($arrayResult !== false);
 			$this->Check($bResult, "Nonzero exit was confused with process transport failure.");
 			$this->Check($arrayResult["return"] === 7, "Child exit status was lost.");
 			$this->Check(
-				ProcessExecute("/bin/sh", array("bad\0argument"), array(), "", $arrayResult) === false,
+				ProcessExecute(
+					array
+					(
+						"command" => "/bin/sh",
+						"params" => array("bad\0argument")
+					)
+				) === false,
 				"NUL argument was accepted.");
 
 			$probe = new CEncryptionProcessProbe("/unused/gpg", "/unused/");

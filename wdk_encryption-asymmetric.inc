@@ -94,12 +94,15 @@
 			{
 				return true;
 			}
-			$bResult = ProcessExecute(
-				$this->m_strEnginePath,
-				array("--version"),
-				array("GNUPGHOME" => $this->m_strWorkingDir),
-				"",
-				$arrayResult);
+			$arrayResult = ProcessExecute(
+				array
+				(
+					"command" => $this->m_strEnginePath,
+					"params" => array("--version"),
+					"env" => array("GNUPGHOME" => $this->m_strWorkingDir)
+				)
+			);
+			$bResult = ($arrayResult !== false);
 			if (!$bResult)
 			{
 				$this->Trace("GPG_DetectVersion: process execution failed.");
@@ -431,13 +434,17 @@
 			{
 				$arrayArguments[] = $strParam;
 			}
-			$bResult = ProcessExecute(
-				$this->m_strEnginePath,
-				$arrayArguments,
-				array("GNUPGHOME" => $strHome),
-				$strInput,
-				$arrayResult,
-				$arrayInput);
+			$arrayResult = ProcessExecute(
+				array
+				(
+					"command" => $this->m_strEnginePath,
+					"params" => $arrayArguments,
+					"env" => array("GNUPGHOME" => $strHome),
+					"stdin" => $strInput,
+					"extrainput" => $arrayInput
+				)
+			);
+			$bResult = ($arrayResult !== false);
 			if (!$bResult)
 			{
 				$this->Trace("GPG: process transport failed.");
@@ -680,13 +687,17 @@
 			&$arrayResult,
 			$arrayExtraInput)
 		{
-			$bResult = ProcessExecute(
-				$this->m_strEnginePath,
-				$arrayParams,
-				array("GNUPGHOME" => $this->m_strWorkingDir),
-				$strStdin,
-				$arrayResult,
-				$arrayExtraInput);
+			$arrayResult = ProcessExecute(
+				array
+				(
+					"command" => $this->m_strEnginePath,
+					"params" => $arrayParams,
+					"env" => array("GNUPGHOME" => $this->m_strWorkingDir),
+					"stdin" => $strStdin,
+					"extrainput" => $arrayExtraInput
+				)
+			);
+			$bResult = ($arrayResult !== false);
 			$this->Trace("GPG_ProcessExecute: process completed: ".RenderBool($bResult));
 			if (!$bResult)
 			{

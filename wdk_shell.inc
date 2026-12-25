@@ -30,18 +30,40 @@
 		
 	}
 
-	function ShellExecute(
-		$strCommand,
-		$arrayParams,
-		$arrayEnv,
-		$strStdin,
-		&$arrayResult)
+	// Options: command, params (shell fragments), env and stdin.
+	// Returns command/stdout/stderr/return on success, or false on execution failure.
+	function ShellExecute($vParamsOrCommand)
 	{
+		if (is_string($vParamsOrCommand))
+		{
+			$vParamsOrCommand = array("command" => $vParamsOrCommand);
+		}
+		if (!is_array($vParamsOrCommand))
+		{
+			return false;
+		}
+
+		$vParamsOrCommand += array
+		(
+			"command" => "",
+			"params" => array(),
+			"env" => array(),
+			"stdin" => ""
+		);
+		$strCommand = ArrayGetValue($vParamsOrCommand,"command");
+		$arrayParams = ArrayGetValue($vParamsOrCommand,"params");
+		$arrayEnv = ArrayGetValue($vParamsOrCommand,"env");
+		$strStdin = ArrayGetValue($vParamsOrCommand,"stdin");
+		if (!is_string($strCommand))
+		{
+			return false;
+		}
+
 		$arrayResult = array();
 		$arrayResult['command'] = NULL;
 		$arrayResult['stdout'] = NULL;
 		$arrayResult['stderr'] = NULL;
-	  $arrayResult['return'] = NULL;
+		$arrayResult['return'] = NULL;
 	   
 		if (!is_array($arrayParams))
 		{
@@ -54,7 +76,19 @@
 
 		foreach ($arrayParams as $strParam)
 		{
+			if (!is_string($strParam))
+			{
+				return false;
+			}
 			$strCommand .= ' '.$strParam;	
+		}
+		if (trim($strCommand) == '')
+		{
+			return false;
+		}
+		if (strpos($strCommand, "\0") !== false)
+		{
+			return false;
 		}
 		
 		if (!is_array($arrayEnv))
@@ -62,7 +96,8 @@
 			return false;	
 		}
 
-		$descriptorspec = array(
+		$descriptorspec = array
+		(
 			0 => array('pipe', 'r'),  // stdin is a pipe that the child will read from
 			1 => array('pipe', 'w'),  // stdout is a pipe that the child will write to
 			2 => array('pipe', 'w')   // stderr is a pipe the the child will write to
@@ -90,14 +125,14 @@
 				fwrite($pipes[0],$strStdin);
 				fflush($pipes[0]);	
 			}
+			fclose($pipes[0]);
 			$arrayResult['stdout'] = stream_get_contents($pipes[1]);
 			$arrayResult['stderr'] = stream_get_contents($pipes[2]);
-			fclose($pipes[0]); 
 			fclose($pipes[1]);
 			fclose($pipes[2]); 
 			$nReturn = proc_close($process);	
 			$arrayResult['return'] = $nReturn;
-			return true;
+			return $arrayResult;
 		}
 		return false;
 	}
@@ -124,12 +159,16 @@
 			$arrayParams);
 		$strCommand = 'sudo';
 		
-		$bResult = ShellExecute(
-			$strCommand,
-			$arrayParams,
-			$arrayEnv,
-			$strStdin,
-			$arrayResult);
+		$arrayResult = ShellExecute(
+			array
+			(
+				"command" => $strCommand,
+				"params" => $arrayParams,
+				"env" => $arrayEnv,
+				"stdin" => $strStdin
+			)
+		);
+		$bResult = ($arrayResult !== false);
 			
 		if ($bResult == true)
 		{
@@ -146,16 +185,36 @@
 	
 
 
-	// Literal arguments, no shell. POSIX pipes are required for concurrent I/O.
+	// Options: command (executable), params (literal arguments), env, stdin, extrainput.
+	// A string is a shell command line; the options array executes without a shell.
+	// POSIX pipes are required for concurrent I/O. Returns the result array or false.
 	// Input data and arguments are deliberately omitted from result metadata.
-	function ProcessExecute(
-		$strExecutable,
-		$arrayParams,
-		$arrayEnv,
-		$strStdin,
-		&$arrayResult,
-		$arrayExtraInput = array())
+	function ProcessExecute($vParamsOrCommand)
 	{
+		$bCommandString = is_string($vParamsOrCommand);
+		if ($bCommandString)
+		{
+			$vParamsOrCommand = array("command" => $vParamsOrCommand);
+		}
+		if (!is_array($vParamsOrCommand))
+		{
+			return false;
+		}
+
+		$vParamsOrCommand += array
+		(
+			"command" => "",
+			"params" => array(),
+			"env" => array(),
+			"stdin" => "",
+			"extrainput" => array()
+		);
+		$strExecutable = ArrayGetValue($vParamsOrCommand,"command");
+		$arrayParams = ArrayGetValue($vParamsOrCommand,"params");
+		$arrayEnv = ArrayGetValue($vParamsOrCommand,"env");
+		$strStdin = ArrayGetValue($vParamsOrCommand,"stdin");
+		$arrayExtraInput = ArrayGetValue($vParamsOrCommand,"extrainput");
+
 		$arrayResult = array
 		(
 			'command' => NULL,
@@ -264,9 +323,14 @@
 			$arrayInput[$nDescriptor] = $strInput;
 		}
 		$pipes = array();
+		$vCommand = $arrayCommand;
+		if ($bCommandString)
+		{
+			$vCommand = $strExecutable;
+		}
 		$ea = new CErrorAmnesty();
 		$ea->Start();
-		$process = proc_open($arrayCommand, $arrayDescriptors, $pipes, NULL, $arrayEnv);
+		$process = proc_open($vCommand, $arrayDescriptors, $pipes, NULL, $arrayEnv);
 		$ea->End();
 		if (!is_resource($process))
 		{
@@ -380,5 +444,5 @@
 			$arrayResult['stderr'] = '';
 			return false;
 		}
-		return true;
+		return $arrayResult;
 	}

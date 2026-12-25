@@ -312,13 +312,14 @@
 
 			// root is required to do that
 							
-			$arrayResult = array();
-			$bResult = ShellExecute(
-				'init',
-				array('6'),
-				array(),
-				'',
-				$arrayResult);
+			$arrayResult = ShellExecute(
+				array
+				(
+					"command" => 'init',
+					"params" => array('6')
+				)
+			);
+			$bResult = ($arrayResult !== false);
 				
 			$this->Trace('bResult: $bResult');
 			$this->Trace($arrayResult);
