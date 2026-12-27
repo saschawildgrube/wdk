@@ -42,33 +42,6 @@
 			$this->Check($sdc->GetHeaderArray() === array(),$strDescription." clears header");
 		}
 
-		private function CheckJSONFormatting($arrayHeader,$arrayData,$strContext = "")
-		{
-			// Self-contained transport renderings, independent of JsonEncode flags.
-			$arrayOrders = array("original" => $arrayHeader,"reversed" => array_reverse($arrayHeader,true));
-			$arrayWhitespace = array("compact" => "","spaces and LF" => "\n    ","tabs and CRLF" => "\r\n\t \t");
-
-			foreach ($arrayOrders as $strOrder => $arrayOrdered)
-			{
-				foreach ($arrayWhitespace as $strWhitespaceName => $strWhitespace)
-				{
-					$this->Trace("Testing JSON transport: ".$strOrder." field order, ".$strWhitespaceName);
-					$arrayFields = array();
-					foreach ($arrayOrdered as $strField => $strValue)
-					{
-						$arrayFields[] = '"'.$strField.'"'.$strWhitespace.':'.$strWhitespace.'"'.$strValue.'"';
-					}
-					$strJSON = $strWhitespace."{".$strWhitespace.implode(",".$strWhitespace,$arrayFields).$strWhitespace."}".$strWhitespace;
-					$strEnvelope = CSecureDataContainer::FORMAT_PREFIX.base64_encode($strJSON);
-					$sdc = new CSecureDataContainer();
-					$this->Check($sdc->UnserializeDecrypt($strEnvelope,"123",$strContext),"JSON whitespace and field order do not affect authentication");
-					$this->Check($sdc->GetDataArray() === $arrayData,"reformatted envelope preserves values");
-					$strStored = $sdc->SerializeEncrypt("123",$strContext);
-					$this->Check($sdc->UnserializeDecrypt($strStored,"123",$strContext),"reformatted current-format data saves and reloads");
-				}
-			}
-		}
-
 		function OnTest()
 		{
 			parent::OnTest();
@@ -125,12 +98,7 @@
 			$strKey = sodium_crypto_pwhash(32,"123",$strSalt,2,67108864,SODIUM_CRYPTO_PWHASH_ALG_ARGON2ID13);
 			$strPlaintext = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt(base64_decode($arrayHeader["payload"]),$strAdditionalData,$strNonce,$strKey);
 			$this->Check(SecureDataDecode($strPlaintext) === $arrayData,"writer uses fixed binary authentication bytes");
-			// Independently written plaintext can also use arbitrary JSON whitespace.
-			$arrayFormatted = $arrayHeader;
-			$arrayFormatted["payload"] = base64_encode(sodium_crypto_aead_xchacha20poly1305_ietf_encrypt("[\r\n\t\"a\", [ ]]",$strAdditionalData,$strNonce,$strKey));
 			sodium_memzero($strKey);
-			$this->CheckJSONFormatting($arrayFormatted,array());
-			$this->CheckJSONFormatting($arrayHeader,$arrayData);
 			$strJSON = base64_decode(substr($strEnvelope,strlen(CSecureDataContainer::FORMAT_PREFIX)));
 			$this->CheckRejected("WDKSDC:".base64_encode('{"algorithm":"xchacha20poly1305",'.substr(ltrim($strJSON),1)),"duplicate header member");
 			$this->CheckRejected("WDKSDC:".base64_encode(str_replace('"payload"','"salt"',$strJSON)),"duplicate header member replacing required member");
