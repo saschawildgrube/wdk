@@ -250,33 +250,14 @@
 						'/\%P/',		
 						'/\%e/',
 						'/\%m/',
-						'/\%d/',	
-						'/utf8_encode\(/',
-						'/utf8_decode\(/',
+						'/\%d/'	
 					);
 				
-				if ($strFileName != 'wdk_filesys.inc')
-				{
-					$arrayRegExp[] = '/unlink\(/';
-				}					
-
-				if ($strFileName != 'wdk_url.inc')
-				{
-					$arrayRegExp[] = '/urlencode\(/';
-				}
 
 				if ($strFileName != 'wdk_element.inc')
 				{
 					$arrayRegExp[] = '/$this->m_strLayoutHTML;/';  
 				}
-
-				/*
-				if ($strFileName != 'wdk_json.inc')
-				{
-					$arrayRegExp[] = '/json_encode\(/';
-					$arrayRegExp[] = '/json_decode\(/';
-				}
-					*/
 			}
 			else if (	$strExtention == 'htm'
 						||  $strExtention == 'cfg')

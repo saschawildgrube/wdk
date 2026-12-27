@@ -15,6 +15,7 @@ NOT YET Baselined
 ** No changes
 * Quality
 ** Renamed test group (folder) "sourcefiles" to "code".
+** Added new test code/usewdk which identifies low level functions and classes where a WDK wrapper exists and should be used.
 ** Moved tests related to CSecureDataContainer into group (folder) "wdk-securedatacontainer.
 ** Split the test securedatacontainer_formats into securedatacontainer_formats and securedatacontainer_legacy to prevent timeout issues.
 * Refactoring
