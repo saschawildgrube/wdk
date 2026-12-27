@@ -14,7 +14,7 @@ NOT YET Baselined
 * Discontinued
 ** No changes
 * Quality
-** No changes
+** Renamed test group (folder) "sourcefiles" to "code".
 * Refactoring
 ** No changes
 * Documentation
