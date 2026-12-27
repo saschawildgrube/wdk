@@ -166,7 +166,6 @@
 						'/VerifyTextID/',
 						'/GetInvalidTextIDs/',
 						'/wdk_dns.inc/',
-						'/mysql_/',
 						'/MakeSQL_Assignment\(/',
 						"/MakeSQL_Value\(/",
 						"/MakeSQL_Field\(/",

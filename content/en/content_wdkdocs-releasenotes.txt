@@ -18,6 +18,7 @@ NOT YET Baselined
 ** Added new test code/usewdk which identifies low level functions and classes where a WDK wrapper exists and should be used.
 ** Moved tests related to CSecureDataContainer into group (folder) "wdk-securedatacontainer.
 ** Split the test securedatacontainer_formats into securedatacontainer_formats and securedatacontainer_legacy to prevent timeout issues.
+** Added new test code/antipattern in which coding anti-patterns will be collected and validated. The test is yet inactive, as the existing WDK codebase is not yet fully compliant.
 * Refactoring
 ** No changes
 * Documentation
