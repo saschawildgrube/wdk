@@ -27,9 +27,7 @@
 
 				$arrayRegExp = array
 					(
-						'/mysql_/',
-						'/utf8_encode\(/',
-						'/utf8_decode\(/',
+						'/mysql_/'
 					);
 				
 				if ($strFileName != 'wdk_filesys.inc')
