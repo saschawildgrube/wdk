@@ -22,20 +22,27 @@
 		{
 			parent::OnTest();
 		
-			$this->Trace("This checks against php version which are immune against CVE-2014-3668, CVE-2014-3669 and CVE-2014-3670.");
-			$this->Trace("Refer to http://php.net/archive/2014.php#id2014-10-16-2");
-			$this->Trace("");
 		
 			$arrayVersion = GetVersionInfoPHP();
 			$strVersion = ArrayGetValue($arrayVersion,"VERSION");
-			$this->Trace("Check PHP version: ".$strVersion);
+			$this->Trace("PHP version: ".$strVersion);
+			$this->Trace("");
+
 			$this->SetResult(false);
+
+
+			$this->Trace("Check against php version which are immune against CVE-2014-3668, CVE-2014-3669 and CVE-2014-3670.");
+			$this->Trace("Refer to http://php.net/archive/2014.php#id2014-10-16-2");
+
 			if (CompareVersion("5.4.33",$strVersion) == -1)
 			{
 				$this->Trace("OK: PHP version is 5.4.34 or higher");
 				$this->SetResult(true);															
 			}
-			
+
+			$this->Trace("");
+
+
 			$this->Trace("Check PHP2Shell: CVE-2026-109618 and CVE-2026-109619.");
 			$this->Trace("Refer to https://www.php.net/archive/2026.php#2026-10-21-5");
 			$this->Trace("Version-based check only; vendor backports cannot be detected.");
@@ -65,7 +72,7 @@
 			{
 				$bPHP2ShellFixed = true;
 			}
-			
+						
 			if ($bPHP2ShellFixed)
 			{
 				$this->Trace("OK: PHP version meets the PHP2Shell fixed-version requirement.");
@@ -76,6 +83,8 @@
 				$this->Trace("Update PHP and restart all PHP workers. For vendor backports, verify the installed package with your vendor.");
 				$this->SetResult(false);
 			}
+
+			$this->Trace("");
 			
 			if ($this->GetResult() == false)
 			{
