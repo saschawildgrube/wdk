@@ -10,7 +10,7 @@ NOT YET Baselined
 * New features
 ** No changes
 * Improvements
-** No changes
+** The spinning wheel to indicate loading progress in buttons in mobile now longer overlaps the button text. 
 * Discontinued
 ** No changes
 * Quality
