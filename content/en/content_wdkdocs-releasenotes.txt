@@ -1,6 +1,6 @@
 ={WDK} Release Notes= 
-==Version 0.0.84 WORK IN PROGRESS==
-NOT YET Baselined
+==Version 0.0.84==
+Baselined 2026-12-28
 * '''IMPORTANT'''
 ** No issues
 * Security
