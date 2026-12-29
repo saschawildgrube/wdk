@@ -14,7 +14,7 @@ NOT YET Baselined
 * Discontinued
 ** No changes
 * Quality
-** No changes
+** Tests code/usewdk and code/antipatterns now ignore files in a "vendor" folder.
 * Refactoring
 ** No changes
 * Documentation
