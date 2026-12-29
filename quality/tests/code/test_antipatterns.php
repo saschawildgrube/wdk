@@ -18,6 +18,13 @@
 		
 		function OnTestCaseCheckFile($strFilePath)
 		{ 
+
+			if (FindString($strFilePath,'/vendor/') != -1)
+			{
+				return;	 
+			}
+
+
 			$arrayRegExp = array();
 			$strExtention = GetExtentionFromPath($strFilePath);
 			if (	$strExtention == 'inc'

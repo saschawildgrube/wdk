@@ -12,7 +12,14 @@
 		
 		function OnTestCaseCheckFile($strFilePath)
 		{ 
+			if (FindString($strFilePath,'/vendor/') != -1)
+			{
+				return;	 
+			}
+
 			$arrayRegExp = array();
+
+
 			$strExtention = GetExtentionFromPath($strFilePath);
 			if (	$strExtention == 'inc'
 				||  $strExtention == 'php')
@@ -32,13 +39,23 @@
 				
 				if ($strFileName != 'wdk_filesys.inc')
 				{
-					$arrayRegExp[] = '/unlink\(/';
+					$arrayRegExp[] = '/unlink\s*\(/';
 				}					
 
 				if ($strFileName != 'wdk_url.inc')
 				{
 					$arrayRegExp[] = '/urlencode\(/';
 				}
+
+				if ($strFileName != 'wdk_http.inc')
+				{
+					$arrayRegExp[] = '/curl_/';
+				}
+
+
+				/*
+				$arrayRegExp[] = '/str_replace\s*\(/';
+				*/
 
 				/*
 				if ($strFileName != 'wdk_json.inc')
