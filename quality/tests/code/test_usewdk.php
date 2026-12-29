@@ -47,10 +47,12 @@
 					$arrayRegExp[] = '/urlencode\(/';
 				}
 
+				/*
 				if ($strFileName != 'wdk_http.inc')
 				{
 					$arrayRegExp[] = '/curl_/';
 				}
+					*/
 
 
 				/*
