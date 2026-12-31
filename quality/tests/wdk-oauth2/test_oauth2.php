@@ -199,6 +199,14 @@
 			$strOK = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n";
 			$strJSON = '{"access_token":"access","token_type":"Bearer","expires_in":3600,"refresh_token":"rotated","scope":"read","custom":42}';
 			$this->CheckResponse("Token success",$strOK.$strJSON,"");
+			$strCreated = "HTTP/1.1 201 Created\r\nContent-Type: application/json\r\n\r\n";
+			$this->CheckResponse("Saxo token created",$strCreated.$strJSON,"",201);
+			$arrayCreated = OAuth2ParseResponse($strCreated.$strJSON);
+			$this->CheckValue("Created tokens preserved",$arrayCreated["data"],JsonDecode($strJSON));
+			$this->CheckResponse("Created error rejected",$strCreated.'{"error":"invalid_grant"}',"invalid_grant",201);
+			$this->CheckResponse("Created invalid body rejected",$strCreated.'{}',"invalid_response",201);
+			$this->CheckResponse("Empty token success rejected","HTTP/1.1 204 No Content\r\n\r\n","invalid_response",204);
+			$this->CheckResponse("Revocation still requires 200",$strCreated.$strJSON,"http_error",201,true);
 			$arrayResult = OAuth2ParseResponse($strOK.$strJSON);
 			$this->CheckValue("Preserve rotation",$arrayResult["data"]["refresh_token"],"rotated");
 			$this->CheckValue("Preserve provider fields",$arrayResult["data"]["custom"],42);
@@ -212,6 +220,13 @@
 			$this->CheckResponse("Server error","HTTP/1.1 503 Unavailable\r\n\r\n<html>error</html>","http_error",503);
 			$this->CheckResponse("Provider error",'HTTP/1.1 400 Bad Request'."\r\n\r\n".'{"error":"invalid_grant","error_description":"Expired"}',"invalid_grant",400);
 			$this->CheckResponse("Error at status 200",$strOK.'{"error":"invalid_client"}',"invalid_client");
+			$arrayResult = OAuth2ParseResponse($strOK.'{"access_token":"must-not-leak","token_type":"Bearer","expires_in":"3600"}');
+			$this->CheckValue("Response validation reason",$arrayResult["reason"],"invalid_expires_in");
+			$this->CheckValue("Invalid response data withheld",$arrayResult["data"],array());
+			$arrayResult = OAuth2ParseResponse($strOK.'{"access_token":"must-not-leak"}');
+			$this->CheckValue("Missing token type reason",$arrayResult["reason"],"invalid_token_type");
+			$arrayResult = OAuth2ParseResponse($strOK.'<html>must-not-leak</html>');
+			$this->CheckValue("Invalid JSON reason",$arrayResult["reason"],"invalid_json_object");
 			$arrayInvalidBodies = array
 			(
 				"","<html>error</html>","null","[]","{}","{broken",

@@ -25,7 +25,8 @@
 	//
 	// Builders return false on invalid arguments. Requests always return an array:
 	// success (bool), statuscode (int, 0 before an HTTP response), data (decoded
-	// provider object), error (local or provider code). Never log data: it can
+	// provider object), error (local or provider code), reason (local validation
+	// code only, never provider text). Never log data or provider errors: they can
 	// contain tokens. Local errors: invalid_request, transport_error,
 	// invalid_response, http_error. Tokens, expiry and rotation remain caller-owned.
 
@@ -345,14 +346,15 @@
 		);
 	}
 
-	function OAuth2Result($strError,$nStatus = 0,$arrayData = array())
+	function OAuth2Result($strError,$nStatus = 0,$arrayData = array(),$strReason = "")
 	{
 		return array
 		(
 			"success" => ($strError === ""),
 			"statuscode" => $nStatus,
 			"data" => $arrayData,
-			"error" => $strError
+			"error" => $strError,
+			"reason" => $strReason
 		);
 	}
 
@@ -364,7 +366,7 @@
 		}
 		if (!is_string($vResponse))
 		{
-			return OAuth2Result("invalid_response");
+			return OAuth2Result("invalid_response",0,array(),"invalid_http");
 		}
 		// Skip interim responses and HTTPS proxy CONNECT headers. HttpRequest
 		// does not follow redirects, so credentials are never forwarded to them.
@@ -372,7 +374,7 @@
 		{
 			if (!RegExpMatch($vResponse,'~^HTTP/[0-9.]+ [1-5][0-9]{2}(?: [^\r\n]*)?\r\n~'))
 			{
-				return OAuth2Result("invalid_response");
+				return OAuth2Result("invalid_response",0,array(),"invalid_http");
 			}
 			$arrayResponse = ParseHttpResponse($vResponse);
 			$nStatus = (int)$arrayResponse["statuscode"];
@@ -391,7 +393,7 @@
 
 		if ($nStatus === 0)
 		{
-			return OAuth2Result("invalid_response");
+			return OAuth2Result("invalid_response",0,array(),"invalid_http");
 		}
 		if ($bRevoke)
 		{
@@ -412,18 +414,33 @@
 			{
 				if (!is_string($arrayData["error"]))
 				{
-					return OAuth2Result("invalid_response",$nStatus);
+					return OAuth2Result("invalid_response",$nStatus,array(),"invalid_error");
 				}
 				if ($arrayData["error"] === "")
 				{
-					return OAuth2Result("invalid_response",$nStatus);
+					return OAuth2Result("invalid_response",$nStatus,array(),"invalid_error");
 				}
 				return OAuth2Result($arrayData["error"],$nStatus,$arrayData);
 			}
 		}
-		if ($nStatus !== 200)
+		// Providers such as Saxo return 201 for issued/rotated tokens. Accept
+		// successful HTTP statuses, then validate the complete token response.
+		// Revocation retains its separate RFC 7009 status-200 contract.
+		if ($bRevoke)
 		{
 			return OAuth2Result("http_error",$nStatus);
+		}
+		if ($nStatus < 200)
+		{
+			return OAuth2Result("http_error",$nStatus);
+		}
+		if ($nStatus >= 300)
+		{
+			return OAuth2Result("http_error",$nStatus);
+		}
+		if (!is_array($arrayData))
+		{
+			return OAuth2Result("invalid_response",$nStatus,array(),"invalid_json_object");
 		}
 		$arrayRequired = array("access_token","token_type");
 		foreach ($arrayRequired as $strName)
@@ -431,22 +448,22 @@
 			$vValue = ArrayGetValue($arrayData,$strName);
 			if (!is_string($vValue))
 			{
-				return OAuth2Result("invalid_response",$nStatus);
+				return OAuth2Result("invalid_response",$nStatus,array(),"invalid_".$strName);
 			}
 			if ($vValue === "")
 			{
-				return OAuth2Result("invalid_response",$nStatus);
+				return OAuth2Result("invalid_response",$nStatus,array(),"invalid_".$strName);
 			}
 		}
 		if (ArrayKeyExists($arrayData,"expires_in"))
 		{
 			if (!is_int($arrayData["expires_in"]))
 			{
-				return OAuth2Result("invalid_response",$nStatus);
+				return OAuth2Result("invalid_response",$nStatus,array(),"invalid_expires_in");
 			}
 			if ($arrayData["expires_in"] < 0)
 			{
-				return OAuth2Result("invalid_response",$nStatus);
+				return OAuth2Result("invalid_response",$nStatus,array(),"invalid_expires_in");
 			}
 		}
 		$arrayOptional = array("refresh_token","scope");
@@ -456,7 +473,7 @@
 			{
 				if (!is_string($arrayData[$strName]))
 				{
-					return OAuth2Result("invalid_response",$nStatus);
+					return OAuth2Result("invalid_response",$nStatus,array(),"invalid_".$strName);
 				}
 			}
 		}
