@@ -190,6 +190,11 @@
 
 	function ReplaceString($strString,$strFrom,$strTo,$bIgnoreCase = false)
 	{
+		if ($strString === null)
+		{
+			$strString = "";
+		}
+
 		if ($bIgnoreCase == true)
 		{
 			if (IsStringUTF8($strString) || IsStringUTF8($strFrom) || IsStringUTF8($strTo))

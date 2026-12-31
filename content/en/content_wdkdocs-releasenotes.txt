@@ -6,7 +6,7 @@ NOT YET Baselined
 * Security
 ** No changes
 * Defects
-** No changes
+** ReplaceString() now converts null input to an empty string before replacement, avoiding PHP deprecation warnings for both case-sensitive and case-insensitive replacements.
 * New features
 ** No changes
 * Improvements
