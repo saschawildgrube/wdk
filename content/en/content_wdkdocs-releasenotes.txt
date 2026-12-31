@@ -8,13 +8,14 @@ NOT YET Baselined
 * Defects
 ** ReplaceString() now converts null input to an empty string before replacement, avoiding PHP deprecation warnings for both case-sensitive and case-insensitive replacements.
 * New features
-** No changes
+** Added wdk_oauth2.inc with generic OAuth 2.0 client support for Authorization Code with S256 PKCE, Client Credentials, refresh tokens and token revocation. Supports provider-specific authorization and token request parameters, public clients, and Basic or form-body client authentication through HttpRequest(). All configuration and data are passed explicitly as parameters; the client is independent of CWebsite and database storage. Website user authentication and OpenID Connect are outside its scope.
 * Improvements
 ** No changes
 * Discontinued
 ** No changes
 * Quality
 ** Tests code/usewdk and code/antipatterns now ignore files in a "vendor" folder.
+** Added self-contained offline test wdk-oauth2/oauth2 covering PKCE, authorization URLs, grant and revocation request construction, parameter validation, token responses, provider errors and transport failures.
 * Refactoring
 ** No changes
 * Documentation
