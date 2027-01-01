@@ -14,9 +14,13 @@
 			$bUnintendedFolder = false;
 			$strFolderName = GetFolderNameFromPath($strFolderPath);
 			
-			
 			// Google Drive sometimes creates folder copies by error
 			if (RegExpMatch($strFolderName,'/\([0-9]+\)/m') == true)
+			{
+				$bUnintendedFolder = true;
+			}
+
+			if ($strFolderName == '.git')
 			{
 				$bUnintendedFolder = true;
 			}

@@ -16,6 +16,7 @@ NOT YET Baselined
 * Quality
 ** Tests code/usewdk and code/antipatterns now ignore files in a "vendor" folder.
 ** Added self-contained offline test wdk-oauth2/oauth2 covering PKCE, authorization URLs, grant and revocation request construction, parameter validation, token responses, provider errors and transport failures.
+** Added patterns in code/unintendedfiles and code/unintendedfolders to prevent unintendedly deployed git repos.
 * Refactoring
 ** No changes
 * Documentation

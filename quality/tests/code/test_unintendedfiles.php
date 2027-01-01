@@ -10,6 +10,12 @@
 			"[conflicted",     // pCloud
 			"(conflicted");    // pCloud
 
+		private $m_aGitPatterns = array(
+			"config",
+			"master",
+			"HEAD");
+
+
 		function __construct()
 		{
 			parent::__construct("Check for unintended files");
@@ -43,6 +49,17 @@
 					break;
 				}
 			}
+
+			// .git
+			foreach ($this->m_aGitPatterns as $strPattern)
+			{
+				if ($strFileName == $strPattern)
+				{
+					$bUnintendedFile = true;
+					break;
+				}
+			}
+
 
 			if ($bUnintendedFile == true)
 			{
