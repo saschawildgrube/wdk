@@ -1033,7 +1033,7 @@
 			}
 			// WDK's standard idempotent named-job installer. The scheduler resolves
 			// system/oauth2's access code from its own environment configuration.
-			$this->Install_AddScheduledJob("System-OAuth2-Refresh",array("command" => "refresh"),"*","*","*","*","*",90);
+			$this->Install_AddScheduledJob("SystemOAuth2Refresh",array("command" => "refresh"),"*","*","*","*","*",90);
 			if ($this->GetError() === "")
 			{
 				if ($this->CheckScheduledJob(true))
@@ -1083,7 +1083,7 @@
 			$consumer->SetTrace(false);
 			$arrayQuery = array
 			(
-				"command" => "list","filter1" => "job_name","filter1_value" => "System-OAuth2-Refresh",
+				"command" => "list","filter1" => "job_name","filter1_value" => "SystemOAuth2Refresh",
 				"filter1_operator" => "=","format" => "json"
 			);
 			if (!$consumer->ConsumeWebService("system/scheduler",$arrayQuery,15))
@@ -1105,7 +1105,7 @@
 			);
 			foreach ($arrayJobs as $arrayJob)
 			{
-				if (ArrayGetValue($arrayJob,"JOB_NAME") !== "System-OAuth2-Refresh")
+				if (ArrayGetValue($arrayJob,"JOB_NAME") !== "SystemOAuth2Refresh")
 				{
 					continue;
 				}
