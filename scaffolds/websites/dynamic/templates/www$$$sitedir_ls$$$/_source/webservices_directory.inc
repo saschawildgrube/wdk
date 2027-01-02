@@ -18,6 +18,8 @@
 		$arrayWebservices['system/entitlement']['url']	= $strWebservicesRootURL . 'system/entitlement/';
 		$arrayWebservices['system/scheduler']['url'] 		= $strWebservicesRootURL . 'system/scheduler/';
 		
+		$arrayWebservices["system/oauth2"]["url"] = $strWebservicesRootURL . "system/oauth2/";
+
 		return $arrayWebservices;
 	}
 	

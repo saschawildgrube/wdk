@@ -3,6 +3,7 @@
 	require_once(GetWDKDir()."wdk_entity_session.inc");
 	require_once(GetWDKDir()."wdk_entity_log.inc");
 	require_once(GetWDKDir()."wdk_entity_job.inc");
+	require_once(GetWDKDir()."wdk_entity_oauth2token.inc");
 	require_once(GetWDKDir()."wdk_entity_user.inc");
 	require_once(GetWDKDir()."wdk_entity_entitlement.inc");
 	require_once(GetWDKDir()."wdk_entity_dataitem.inc");
@@ -77,6 +78,7 @@
 			$this->TestCase_CheckEntity("user",GetEntityDefinitionUser());
 			$this->TestCase_CheckEntity("entitlement",GetEntityDefinitionEntitlement());
 			$this->TestCase_CheckEntity("job",GetEntityDefinitionJob());
+			$this->TestCase_CheckEntity("oauth2token",GetEntityDefinitionOAuth2Token());
 			$this->TestCase_CheckEntity("dataitem",GetEntityDefinitionDataitem());
 			$this->TestCase_CheckEntity("test",GetEntityDefinitionTest());
 			

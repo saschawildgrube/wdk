@@ -24,6 +24,10 @@
 			{
 				return false;	
 			}
+			if ($this->InstallWebservice("system/oauth2") == false)
+			{
+				return false;
+			}
 			if ($this->InstallWebservice("system/session") == false)
 			{
 				return false;	

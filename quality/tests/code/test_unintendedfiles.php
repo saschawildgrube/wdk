@@ -31,12 +31,14 @@
 			if (	$strExtention == "tmp"
 				||  $strExtention == "db")
 			{
+				$this->Trace("tmp file");
 				$bUnintendedFile = true;
 			}
 			
 			// No files allowed that do not match the general file name conventions
-			else if (StringCheckCharSet($strFilePath,CHARSET_FILEPATH) == false)
+			if (StringCheckCharSet($strFilePath,CHARSET_FILEPATH) == false)
 			{
+				$this->Trace("charset");
 				$bUnintendedFile = true;
 			}
 			
@@ -45,6 +47,7 @@
 			{
 				if (FindString($strFileName,$strPattern) != -1)
 				{
+					$this->Trace("conflicted copy");
 					$bUnintendedFile = true;
 					break;
 				}
@@ -55,15 +58,33 @@
 			{
 				if ($strFileName == $strPattern)
 				{
+					$this->Trace("git");
 					$bUnintendedFile = true;
 					break;
 				}
 			}
 
+			/*
+			// PHP files other than index.php which are not part of a vendor library
+			if (	$strExtention == "php"
+				&&  $strFileName != "index.php")
+			{
+				if (	FindString($strFileName,'test_') == -1
+					&&	FindString($strFilePath,'/quality/tests/') == -1)
+				{
+					if (FindString($strFilePath,'/vendor/') == -1)
+					{
+						$this->Trace("unexpected php file");
+						$bUnintendedFile = true;
+					}
+				}	
+			}
+			*/
+
 
 			if ($bUnintendedFile == true)
 			{
-				$this->Trace("$strFilePath");
+				$this->Trace($strFilePath);
 				$this->SetResult(false);				
 			}
 		}

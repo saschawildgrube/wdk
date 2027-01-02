@@ -1,0 +1,155 @@
+PURPOSE
+
+    Central OAuth2 connection and token lifecycle management.
+    Commands are HTTP-method agnostic and require standard WDK service access.
+    OAuth connection permissions are configured independently of access codes.
+
+{COMMAND_REFERENCE}
+
+CONNECTION IDENTITY
+
+    client, context_type, context_id and connection_name are required together.
+    Contexts are application-defined. USER/42 is an owner identifier, not an
+    instruction to authenticate a WDK user. No system/user account is required.
+
+COMMANDS
+
+    install: standard WDK service access; create System-OAuth2Tokens and register the
+             System-OAuth2-Refresh scheduler job (every minute).
+    authorize: provide an allowlisted redirect_uri; returns AUTHORIZATION_URL
+               and STATE. Send the user to that URL. Pending state lasts 10 min.
+    exchange: provide the returned state and code with the same connection
+              identity and calling principal. Returns status, never tokens.
+    gettoken: returns ACCESS_TOKEN, TOKEN_TYPE, EXPIRES_AT and SCOPE. Refreshes
+              when due/expired; creates client_credentials connections on demand.
+    refresh: without identity, process due connections (scheduler/admin only).
+             Optional batch_size caps this run. With identity, refresh that
+             connection. All forms respect retry and provider cooldowns.
+    revoke: revoke refresh and access tokens, then erase their local payload.
+            Unsupported or unsuccessful remote revocation is reported as error.
+    delete: erase a local connection, including tokens and pending authorization.
+            This does not revoke tokens at the provider. Idempotent.
+    status: connection metadata only; never returns encrypted or plaintext tokens.
+    selfcheck: standard WDK service access; validate configuration, crypto, table, locks,
+               HTTP support and scheduler job. No provider token requests.
+
+CONFIGURATION MODEL
+
+    All .cfg setting names are uppercase; values such as client/profile names
+    and OAuth grant types retain their spelling. CConfig normalizes setting
+    names internally. For example:
+        GOOGLEDRIVE_OAUTH2_CLIENT_ID
+        <provider-client-id>
+        GOOGLEDRIVE_OAUTH2_CLIENT_SECRET
+        <provider-client-secret>
+    Register the client name googledrive in OAUTH2_CLIENTS.
+
+    OAuth2ClientConfig(config, name) and OAuth2PrincipalConfig(config, name)
+    extract matching keys and strip their prefixes. The Prepare configuration
+    helpers in the same file validate settings and apply defaults; token
+    lifecycle helpers are methods of COAuth2WebService.
+
+    OAUTH2_PRINCIPAL is trusted server configuration, never a request parameter.
+    Applications can override OnGetOAuth2Principal() to select a profile from
+    their authenticated server-side application context. The default service
+    selects OAUTH2_SCHEDULER_PRINCIPAL for identity-free batch refresh; any
+    authenticated service caller can request that configured batch operation.
+    Leave that setting empty to deny batch work. Selecting a different WDK
+    access code never selects a different OAuth principal. For per-user grants,
+    resolve ownership in trusted application code and use a suitably scoped
+    principal. Do not select profiles from unchecked browser input.
+
+    Client settings: <CLIENT>_OAUTH2_<SETTING>.
+    Principal settings: <PRINCIPAL>_OAUTH2_PRINCIPAL_<SETTING>.
+    The example oauth2.example.cfg provides complete uppercase key/value entries.
+    EXAMPLEACCOUNT, EXAMPLESERVICE and EXAMPLEBILLING are arbitrary example
+    names. Client behavior is determined by GRANT_TYPE, not by the client name.
+
+ENTITY AND SCAFFOLDING
+
+    COAuth2WebService derives from CDatabaseEntityWebService.
+    GetEntityDefinitionOAuth2Token() in wdk_entity_oauth2token.inc defines the
+    table and indexes and can be reused by a future module. Encrypted payloads
+    are excluded from generic get/list/view/export. Generic CRUD commands are
+    disabled; lifecycle commands enforce permissions and locking.
+
+    The dynamic website scaffolder includes the endpoint and service directory
+    entry. Its installer installs OAuth2 when OAUTH2_CLIENTS is configured.
+    Installation uses standard WDK service access and needs no OAuth principal.
+
+Configuration and installation
+
+1. Copy the alternating key/value entries from oauth2.example.cfg into the environment's existing private config file: GetConfigDir() . GetEnvConfigID() . '.cfg'. This is WDK's native format, not INI. The example is not loaded automatically. Use separate environment config files for development and production credentials; entry-point PHP contains no credentials.
+2. Replace the example providers, endpoints, scopes, redirects and credentials. Remove unused clients from OAUTH2_CLIENTS. Set OAUTH2_ENCRYPTION_KEY to a cryptographically random secret of at least 32 characters. Keep it stable and backed up; changing it without re-encrypting existing rows makes those rows unreadable.
+3. Configure WDK service access using the normal ACCESSCODES/webservice access-code conventions. OAuth client and principal settings contain no service access codes. Set OAUTH2_PRINCIPAL to a named permission profile. Install, selfcheck and help use standard WDK service authentication, including WEBSERVICE_DEFAULT_ACCESSCODE, without requiring an OAuth principal.
+4. Configure the normal WDK database settings and service directory entries for system/oauth2, system/log and system/scheduler. Normal WDK service credentials, including WEBSERVICE_DEFAULT_ACCESSCODE, are used by callers and the scheduler. The OAuth example deliberately contains no service access-code override. A service-specific override can be configured separately using standard WDK conventions. Set OAUTH2_SCHEDULER_PRINCIPAL=scheduler to permit batch refresh with the separately defined scheduler profile. Job records contain only command=refresh.
+5. After deploying, install system/log and system/scheduler if needed. Call command=install with ordinary WDK service authentication. This creates the prefixed System-OAuth2Tokens InnoDB table and creates/updates System-OAuth2-Refresh to run every minute, with a 90-second job timeout. Re-running install is idempotent and restores that job's settings.
+6. Call command=selfcheck with ordinary WDK service authentication. A missing table is reported as DATABASE_INSTALL_REQUIRED before OAuth configuration checks. This checks local crypto/configuration, required columns, decryptability of one existing payload, database lock support, HTTP availability and the configured scheduler job. The host must already invoke WDK's scheduler; this service does not install an operating-system cron entry.
+
+All workers must use the same authoritative MySQL/MariaDB database server. Refresh locking uses session-scoped GET_LOCK on the same connection as persistence, with nonpersistent, nonmultiplexed sessions. The service never reconnects while holding a lock. SQL sessions must use WDK's normal backslash string escaping mode; NO_BACKSLASH_ESCAPES is not supported by WDK's SQL helpers.
+
+Client config is extracted into an associative array by OAuth2ClientConfig in wdk_oauth2_config.inc. The keys below have prefix <CLIENT>_OAUTH2_:
+
+| Setting | Meaning/default |
+|---|---|
+| PROVIDER | Provider identifier; clients with the same provider share cooldowns. |
+| CLIENT_ID, CLIENT_SECRET | Registered provider credentials. |
+| AUTHORIZATION_URL, TOKEN_URL, REVOCATION_URL | HTTPS endpoints; authorization URL is needed only for interactive grants, revocation URL is optional. |
+| AUTH_METHOD | none, client_secret_basic or client_secret_post; client credentials requires a confidential client. |
+| GRANT_TYPE | authorization_code or client_credentials. |
+| SCOPES | Space-separated OAuth scopes. |
+| REDIRECT_URLS | Comma-separated, exact permitted HTTPS redirect URLs. No wildcards. |
+| AUTHORIZATION_PARAMETERS, TOKEN_PARAMETERS, REFRESH_PARAMETERS, REVOCATION_PARAMETERS | JSON objects for provider-specific parameters. Refresh parameters extend token parameters. Reserved OAuth fields cannot be overridden. Keep each .cfg value line below WDK's 999-byte line limit. |
+| AUTOMATIC_REFRESH | 1 by default; 0 disables scheduled refresh, while explicit refresh and expired-token fallback remain available. |
+| REFRESH_ADVANCE | Seconds before expiry, default 300. Capped at half the token lifetime to prevent refresh loops with short-lived tokens. |
+| TIMEOUT | Provider HTTP timeout, default 15 seconds, range 1-30. |
+| DEFAULT_EXPIRES_IN | Default 0, meaning an explicit provider expiry is required. Set only when the provider documents a lifetime but omits expires_in. Unknown expiry is never treated as unlimited validity. |
+| MAX_ATTEMPTS, RETRY_BASE, RETRY_MAX | Default 8 failures, 30-second exponential base, 3600-second maximum backoff. |
+
+Changing a client's ID, token/authorization endpoint, grant or scopes invalidates the encrypted payload's client binding. Renew authorization, or delete/recreate a client-credentials connection. Secret rotation for the same provider client preserves the binding.
+
+Ownership and permissions
+
+The unique, case-sensitive identity is (client, context_type, context_id, connection_name). A SHA-256 digest of this tuple is the internal CONNECTION_KEY; the database also has a unique constraint on the tuple. The owner has no foreign key or implicit relationship to system/user.
+
+Examples are EXAMPLEACCOUNT / APP / EXAMPLEBILLING / primary, EXAMPLEACCOUNT / USER / 42 / primary, and EXAMPLEACCOUNT / CUSTOMER / external-17 / secondary. Client and context type allow up to 64 characters, context ID and connection name up to 128; accepted characters are ASCII letters, digits and ._-:@.
+
+Principal keys have prefix <PRINCIPAL>_OAUTH2_PRINCIPAL_. COMMANDS, CLIENTS, CONTEXT_TYPES, CONTEXT_IDS, and CONNECTIONS are comma-separated allowlists. Missing permissions deny access. * matches any value in a connection dimension; command permissions must be explicit. The dimensions combine as a Cartesian product: use separate principals when pairs of context types/IDs need distinct grants. ADMIN=1 gives full access. SCHEDULER=1 plus COMMANDS=refresh allows batch execution; each selected connection must still match that principal's dimensions. The standard installed scheduler principal must cover * in all dimensions, but it does not need gettoken, authorize or administrative permissions.
+
+Applications authenticate their own visitors and choose the authorized context before calling this server-side service. For a WDK user, an application may use USER and that user's ID; it must not trust an arbitrary browser-supplied owner ID. Keep service access codes on the backend. A context labeled USER does not automatically grant its corresponding WDK user access.
+
+Interactive authorization and unattended use
+
+All calls use ordinary WDK access-code authentication. HTTP methods do not select commands. Prefer body parameters for credentials to avoid URL logging outside WDK. An interactive authorization follows this sequence:
+
+1. Call command=authorize, the four identity parameters and an allowlisted redirect_uri. Save the returned STATE in the initiating visitor's server-side session and redirect that visitor to AUTHORIZATION_URL. Authorizing an existing connection replaces its old payload and stops its previous token lifecycle.
+2. The application's callback validates that the returned state belongs to that visitor's session, handles provider denial, then calls command=exchange, the same identity, state and code, using the same service principal. State and the PKCE verifier expire after ten minutes; exchange consumes them before contacting the provider. The callback is an application route, not the OAuth2 service endpoint. Avoid logging authorization callback query strings.
+3. Call command=gettoken with the identity whenever the application needs a token. The result contains ACCESS_TOKEN, TOKEN_TYPE, EXPIRES_AT (UTC Unix seconds) and SCOPE. Never forward refresh credentials to application code or browser storage.
+
+After the first authorization, applications can operate fully unattended using that external account. For client_credentials, the first gettoken creates the connection and obtains a token without a user, browser, redirect or WDK account. The same scheduler manages subsequent acquisitions.
+
+status returns metadata only. revoke attempts remote revocation of both refresh and access tokens before erasing the payload. On failure it retains the encrypted payload for another revoke attempt and blocks token use. Providers without a revocation endpoint return OAUTH2_REVOCATION_UNSUPPORTED. delete removes the local record without contacting the provider; revoke first if remote invalidation is required. A revoked/failed client-credentials connection must be deleted before gettoken can create it again.
+
+Refresh, failures and concurrency
+
+Call command=refresh without identity to process due connections, or supply all four identity fields to refresh one connection. OAUTH2_BATCH_SIZE defaults to 20 (range 1-1000); a request's batch_size can reduce that cap. OAUTH2_BUDGET_SECONDS defaults to 40 (range 1-45). A batch stops starting new work at that deadline, though its current provider request may finish afterwards. Stats report selected, processed, refreshed, deferred, busy, skipped, denied, failed, authorization_required, elapsed_seconds and batch_size. A per-connection permanent failure is counted and logged without failing the whole batch; database failures fail the command.
+
+Fresh tokens are returned without provider traffic. Due tokens refresh proactively; expired tokens get an on-demand fallback. Unexpired tokens can still be returned after a transient proactive-refresh failure. Expired tokens are never returned, and explicit refresh/gettoken cannot bypass retry deadlines. HTTP 429 and Retry-After (seconds or HTTP date) defer work; provider cooldowns are shared across clients/connections with the same provider identifier. Exponential backoff is capped, but a longer Retry-After takes precedence.
+
+Transient failures retry up to the configured count. Invalid grants require renewed authorization. Permanent errors and retry exhaustion stop scheduling and generate an OAUTH2_CONNECTION_FAILURE event through WDK's system log. Only local allowlisted failure codes are retained; provider error descriptions and raw responses are discarded. Unknown provider errors become provider_error.
+
+A database advisory lock covers each complete mutation, including the remote request. Token responses are saved as a single encrypted access/refresh payload with expiry and scheduling metadata in one UPDATE. Missing or empty refresh tokens preserve the previous refresh token. The lock also serializes authorization, exchange, revoke and delete with refresh.
+
+An in-flight status is committed before the provider call. If a worker dies after the provider may have rotated a token, the next worker marks the connection authorization_required instead of replaying the old token. Similarly, an ambiguous transport/malformed response during account refresh requires renewed authorization. Client-credentials requests can safely reacquire after interruption. Authorization-code exchange is deliberately not replayed after a provider failure; start authorization again.
+
+The service disables caches, suppresses request echoes and sends Cache-Control: no-store. CWebApplication obfuscates credentials, tokens, state, codes and encrypted payloads using its shared field-name patterns; these also cover serialized JSON/XML responses and URL parameters traced by consumers. Applications must not explicitly log, render or persist gettoken results; reverse proxies/APM must not record request/response bodies for this endpoint. Private config and database storage must remain outside public HTTP access. Service URLs and scheduler records never contain credentials.
+
+Validation
+
+quality/tests/webservice-system-oauth2/test_oauth2.php is a self-contained offline WDK test: fake provider/persistence boundaries, real lifecycle methods and real encrypted containers. It covers authorization/state, scoped permissions, headless grants, expiry fallback, refresh rotation/omission, competing workers, retries/rate limits, revocation and interrupted operations. Existing quality/tests/wdk-oauth2/test_oauth2.php covers the underlying HTTP request/response contract.
+
+quality/tests/webservice-system-oauth2/test_ingress.php runs the real framework constructor and parameter/command authentication against in-memory configuration, replacing database and command side effects. It verifies denied owners, OAuth connection/scheduler permissions, method-agnostic requests, query redaction, missing encryption keys, and secret suppression even on parameter-validation errors.
+
+After deployment, additionally validate install/selfcheck against the real database and scheduler, two simultaneous refresh requests for one disposable connection, provider-specific authorization/rotation/revocation, environment-specific configuration, and actual scheduler execution. Offline tests do not establish MySQL server lock behavior or provider interoperability.
+
+Output formats are inherited from CWebService without an OAuth-specific restriction.

@@ -293,6 +293,19 @@
 			}
 			
 			
+			$arrayIndices = ArrayGetValue($this->GetEntityDefinition(),"indices");
+			if (is_array($arrayIndices))
+			{
+				foreach ($arrayIndices as $strName => $arrayIndex)
+				{
+					$arrayFields = array();
+					foreach ($arrayIndex as $strAttribute)
+					{
+						$arrayFields[] = "`".$this->GetFieldName($strAttribute)."`";
+					}
+					$strSQL .= "\tKEY `".StringUpperCase($strName)."` (".implode(", ",$arrayFields)."),\n";
+				}
+			}
 			$arrayUniqueIndices = ArrayGetValue($this->GetEntityDefinition(),"uniqueindices");
 			if (is_array($arrayUniqueIndices))
 			{
@@ -326,7 +339,31 @@
 			
 			
 			
-			$strSQL .= ") ENGINE=MyISAM DEFAULT CHARSET=utf8;";
+			$arrayStorage = array("dbengine" => "MyISAM","dbcharset" => "utf8");
+			foreach ($arrayStorage as $strSetting => $strDefault)
+			{
+				$strValue = ArrayGetValue($this->GetEntityDefinition(),$strSetting);
+				if ($strValue === "")
+				{
+					$strValue = $strDefault;
+				}
+				if (!RegExpMatch($strValue,'/^[A-Za-z0-9_]+$/D'))
+				{
+					return false;
+				}
+				$arrayStorage[$strSetting] = $strValue;
+			}
+			$strSQL .= ") ENGINE=".$arrayStorage["dbengine"]." DEFAULT CHARSET=".$arrayStorage["dbcharset"];
+			$strCollation = ArrayGetValue($this->GetEntityDefinition(),"dbcollation");
+			if ($strCollation !== "")
+			{
+				if (!RegExpMatch($strCollation,'/^[A-Za-z0-9_]+$/D'))
+				{
+					return false;
+				}
+				$strSQL .= " COLLATE=".$strCollation;
+			}
+			$strSQL .= ";";
 			
 			
 			return $strSQL;

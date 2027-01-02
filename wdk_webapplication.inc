@@ -29,6 +29,7 @@
 	require_once("wdk_url.inc");
 	require_once("wdk_domain.inc");
 	require_once("wdk_config.inc");
+	require_once("wdk_json.inc");
 	require_once("wdk_eventdispatcher.inc");
 	require_once("wdk_websecurity.inc");
 	require_once("wdk_parameter.inc");
@@ -82,13 +83,17 @@
 		
 			// Init obfuscation items
 			$this->m_arrayObfuscationItems = array(
-				"accesscode",
+				"accesscode","accesscodes",
 				"/webservice.*accesscode/",
 				"/server_.*_accesscode/",
 				"password",
 				"passwordhash",
 				"authenticationpayload",
-				"database_password");
+				"database_password",
+				"/(^|_)client_secret$/",
+				"/_oauth2_(authorization|token|refresh|revocation)_parameters$/",
+				"access_token","refresh_token","code","state","code_verifier",
+				"authorization_url","payload","oauth2_encryption_key");
 			$this->m_arrayObfuscationItems = ArrayAppend($this->m_arrayObfuscationItems,$arrayObfuscationItems);
 			
 			// Instantiate trace log
@@ -249,33 +254,103 @@
 		}
 
 
-		function Trace($value)
+		function IsObfuscatedTraceItem($strKey)
+		{
+			foreach ($this->m_arrayObfuscationItems as $strItem)
+			{
+				if (substr($strItem,0,1) === "/")
+				{
+					if (preg_match($strItem."i",$strKey) === 1)
+					{
+						return true;
+					}
+				}
+				else
+				{
+					if (strcasecmp($strKey,$strItem) === 0)
+					{
+						return true;
+					}
+				}
+			}
+			return false;
+		}
+
+		function ObfuscateTraceValue($value)
 		{
 			if (is_array($value))
 			{
-				$arraySecured = $value; 
-				foreach ($this->m_arrayObfuscationItems as $strItem)
+				foreach ($value as $strKey => $item)
 				{
-					$arraySecured = ArraySetValueRecursive($arraySecured,'*',$strItem);
-					$arraySecured = ArraySetValueRecursive($arraySecured,'*',StringUpperCase($strItem));
+					if ($this->IsObfuscatedTraceItem((string)$strKey))
+					{
+						$value[$strKey] = "*";
+					}
+					else
+					{
+						$value[$strKey] = $this->ObfuscateTraceValue($item);
+					}
 				}
-				$this->m_tracelog->Trace($arraySecured);
+				return $value;
 			}
-			else
+			if (!is_string($value))
 			{
-				$this->m_tracelog->Trace($value);
+				return $value;
 			}
+			// Consumers trace serialized responses as well as native arrays.
+			$strFirst = substr(ltrim($value),0,1);
+			if (in_array($strFirst,array("{","["),true))
+			{
+				$arrayValue = JsonDecode($value);
+				if (is_array($arrayValue))
+				{
+					return JsonEncode($this->ObfuscateTraceValue($arrayValue));
+				}
+				return "[unparseable structured trace]";
+			}
+			$value = preg_replace_callback
+			(
+				'~<([A-Za-z_][A-Za-z0-9_:-]*)>([^<]*|<!\[CDATA\[.*?\]\]>)</\1>~s',
+				function($arrayMatch)
+				{
+					if ($this->IsObfuscatedTraceItem($arrayMatch[1]))
+					{
+						return "<".$arrayMatch[1].">*</".$arrayMatch[1].">";
+					}
+					return $arrayMatch[0];
+				},
+				$value
+			);
+			return preg_replace_callback
+			(
+				'~(^|[?&;\s])([A-Za-z0-9_%.-]+)=([^&\s<>"\']*)~',
+				function($arrayMatch)
+				{
+					if ($this->IsObfuscatedTraceItem(rawurldecode($arrayMatch[2])))
+					{
+						return $arrayMatch[1].$arrayMatch[2]."=*";
+					}
+					return $arrayMatch[0];
+				},
+				$value
+			);
 		}
+
+		function Trace($value)
+		{
+			$this->m_tracelog->Trace($this->ObfuscateTraceValue($value));
+		}
+
 		function TraceInsecure($value)
 		{
-			$this->m_tracelog->Trace($value); 
-		}	
-		
+			$this->Trace($value);
+		}
+
 		function Debug($value = null)
 		{
-			$this->m_tracelog->Debug($value);	
+			$this->m_tracelog->Debug($this->ObfuscateTraceValue($value));
 		}
-		
+
 		function GetTraceLog()
 		{
 			return $this->m_tracelog->GetTraceLog();

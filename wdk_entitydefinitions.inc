@@ -72,6 +72,7 @@
 			
 			$arrayEntityDefinitionKeys = array(
 				"dbtablename",
+				"dbengine","dbcharset","dbcollation","indices",
 				"indexattribute",
 				"default",
 				"indexstate",
@@ -738,6 +739,27 @@
 			
 			// Unique Indices
 			$arrayUniqueIndices = ArrayGetValue($arrayEntityDefinition,"uniqueindices");
+			$arrayIndices = ArrayGetValue($arrayEntityDefinition,"indices");
+			if (is_array($arrayIndices))
+			{
+				if (!is_array($arrayUniqueIndices))
+				{
+					$arrayUniqueIndices = array();
+				}
+				$arrayUniqueIndices = array_merge($arrayUniqueIndices,$arrayIndices);
+			}
+			foreach (array("dbengine","dbcharset","dbcollation") as $strSetting)
+			{
+				$strValue = ArrayGetValue($arrayEntityDefinition,$strSetting);
+				if ($strValue !== "")
+				{
+					if (!RegExpMatch($strValue,'/^[A-Za-z0-9_]+$/D'))
+					{
+						$arrayErrors[] = "$strEntity: Invalid database storage setting: $strSetting.";
+						$bResult = false;
+					}
+				}
+			}
 			if (is_array($arrayUniqueIndices))
 			{
 				foreach ($arrayUniqueIndices as $strNameOfIndex => $arrayUniqueIndex)
