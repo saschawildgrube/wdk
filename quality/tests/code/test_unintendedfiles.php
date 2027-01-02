@@ -64,7 +64,6 @@
 				}
 			}
 
-			/*
 			// PHP files other than index.php which are not part of a vendor library
 			if (	$strExtention == "php"
 				&&  $strFileName != "index.php")
@@ -79,7 +78,6 @@
 					}
 				}	
 			}
-			*/
 
 
 			if ($bUnintendedFile == true)

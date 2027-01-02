@@ -1,8 +1,8 @@
 <?php
 
 	require_once("wdk_hash.inc");
-	require_once(__DIR__."/phpseclib/Crypt/Base.php");
-	require_once(__DIR__."/phpseclib/Crypt/Rijndael.php");
+	require_once(GetWDKDir()."/vendor/phpseclib/Crypt/Base.php");
+	require_once(GetWDKDir()."/vendor/phpseclib/Crypt/Rijndael.php");
 
 	function GetSymmetricBlockSize($strAlgorithm)
 	{
